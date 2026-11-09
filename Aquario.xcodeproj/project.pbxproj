@@ -1,0 +1,312 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		B00000000000000000000000 /* Domain.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000000 /* Domain.swift */; };
+		B00000000000000000000001 /* AquarioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000001 /* AquarioApp.swift */; };
+		B00000000000000000000002 /* Water.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000002 /* Water.swift */; };
+		B00000000000000000000003 /* Routine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000003 /* Routine.swift */; };
+		B00000000000000000000004 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000004 /* Profile.swift */; };
+		B00000000000000000000005 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000005 /* Components.swift */; };
+		B00000000000000000000006 /* TankStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000006 /* TankStore.swift */; };
+		B00000000000000000000007 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000007 /* Design.swift */; };
+		B00000000000000000000008 /* Diary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000008 /* Diary.swift */; };
+		B00000000000000000000009 /* Previews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000009 /* Previews.swift */; };
+		B00000000000000000000020 /* preview-planted.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000020 /* preview-planted.jpg */; };
+		B00000000000000000000021 /* preview-reef.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000021 /* preview-reef.jpg */; };
+		D00000000000000000000001 /* AquarioUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00000000000000000000000 /* AquarioUITests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		D00000000000000000000009 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = C00000000000000000000000 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = C00000000000000000000004;
+			remoteInfo = Aquario;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		A00000000000000000000000 /* Domain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Domain.swift; sourceTree = "<group>"; };
+		A00000000000000000000001 /* AquarioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquarioApp.swift; sourceTree = "<group>"; };
+		A00000000000000000000002 /* Water.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Water.swift; sourceTree = "<group>"; };
+		A00000000000000000000003 /* Routine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Routine.swift; sourceTree = "<group>"; };
+		A00000000000000000000004 /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
+		A00000000000000000000005 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		A00000000000000000000006 /* TankStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TankStore.swift; sourceTree = "<group>"; };
+		A00000000000000000000007 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
+		A00000000000000000000008 /* Diary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diary.swift; sourceTree = "<group>"; };
+		A00000000000000000000009 /* Previews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Previews.swift; sourceTree = "<group>"; };
+		A00000000000000000000020 /* preview-planted.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "preview-planted.jpg"; sourceTree = "<group>"; };
+		A00000000000000000000021 /* preview-reef.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "preview-reef.jpg"; sourceTree = "<group>"; };
+		C00000000000000000000003 /* Aquario.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Aquario.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		D00000000000000000000000 /* AquarioUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquarioUITests.swift; sourceTree = "<group>"; };
+		D00000000000000000000002 /* AquarioUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = AquarioUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		C00000000000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				C00000000000000000000002 /* Aquario */,
+				D00000000000000000000003 /* AquarioUITests */,
+				C00000000000000000000003 /* Aquario.app */,
+				D00000000000000000000002 /* AquarioUITests.xctest */,
+			);
+			sourceTree = "<group>";
+		};
+		C00000000000000000000002 /* Aquario */ = {
+			isa = PBXGroup;
+			children = (
+				A00000000000000000000021 /* preview-reef.jpg */,
+				A00000000000000000000020 /* preview-planted.jpg */,
+				A00000000000000000000009 /* Previews.swift */,
+				A00000000000000000000008 /* Diary.swift */,
+				A00000000000000000000007 /* Design.swift */,
+				A00000000000000000000006 /* TankStore.swift */,
+				A00000000000000000000005 /* Components.swift */,
+				A00000000000000000000000 /* Domain.swift */,
+				A00000000000000000000001 /* AquarioApp.swift */,
+				A00000000000000000000002 /* Water.swift */,
+				A00000000000000000000003 /* Routine.swift */,
+				A00000000000000000000004 /* Profile.swift */,
+			);
+			path = Aquario;
+			sourceTree = "<group>";
+		};
+		D00000000000000000000003 /* AquarioUITests */ = {
+			isa = PBXGroup;
+			children = (
+				D00000000000000000000000 /* AquarioUITests.swift */,
+			);
+			path = AquarioUITests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C00000000000000000000004 /* Aquario */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C00000000000000000000007 /* Build configuration list for PBXNativeTarget "Aquario" */;
+			buildPhases = (
+				C00000000000000000000005 /* Sources */,
+				C00000000000000000000012 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Aquario;
+			productName = Aquario;
+			productReference = C00000000000000000000003 /* Aquario.app */;
+			productType = "com.apple.product-type.application";
+		};
+		D00000000000000000000004 /* AquarioUITests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D00000000000000000000006 /* Build configuration list for PBXNativeTarget "AquarioUITests" */;
+			buildPhases = (
+				D00000000000000000000005 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				D00000000000000000000010 /* PBXTargetDependency */,
+			);
+			name = AquarioUITests;
+			productName = AquarioUITests;
+			productReference = D00000000000000000000002 /* AquarioUITests.xctest */;
+			productType = "com.apple.product-type.bundle.ui-testing";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C00000000000000000000000 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+			};
+			buildConfigurationList = C00000000000000000000006 /* Build configuration list for PBXProject "Aquario" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = "pt-BR";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"pt-BR",
+				Base,
+			);
+			mainGroup = C00000000000000000000001;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C00000000000000000000004 /* Aquario */,
+				D00000000000000000000004 /* AquarioUITests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		C00000000000000000000012 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000000000000000000020 /* preview-planted.jpg in Resources */,
+				B00000000000000000000021 /* preview-reef.jpg in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C00000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				B00000000000000000000009 /* Previews.swift in Sources */,
+				B00000000000000000000008 /* Diary.swift in Sources */,
+				B00000000000000000000007 /* Design.swift in Sources */,
+				B00000000000000000000006 /* TankStore.swift in Sources */,
+				B00000000000000000000005 /* Components.swift in Sources */,
+				B00000000000000000000000 /* Domain.swift in Sources */,
+				B00000000000000000000001 /* AquarioApp.swift in Sources */,
+				B00000000000000000000002 /* Water.swift in Sources */,
+				B00000000000000000000003 /* Routine.swift in Sources */,
+				B00000000000000000000004 /* Profile.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		D00000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D00000000000000000000001 /* AquarioUITests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		D00000000000000000000010 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = C00000000000000000000004 /* Aquario */;
+			targetProxy = D00000000000000000000009 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		C00000000000000000000008 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		C00000000000000000000009 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				SDKROOT = iphoneos;
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		C00000000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 25K95LQALQ;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Aquario;
+				INFOPLIST_KEY_NSCameraUsageDescription = "A câmera permite tirar uma foto para a capa do seu aquário.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.aquario.diario;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Debug;
+		};
+		C00000000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 25K95LQALQ;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_CFBundleDisplayName = Aquario;
+				INFOPLIST_KEY_NSCameraUsageDescription = "A câmera permite tirar uma foto para a capa do seu aquário.";
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.aquario.diario;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+			};
+			name = Release;
+		};
+		D00000000000000000000007 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.aquario.diario.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Aquario;
+			};
+			name = Debug;
+		};
+		D00000000000000000000008 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				GENERATE_INFOPLIST_FILE = YES;
+				PRODUCT_BUNDLE_IDENTIFIER = br.com.aquario.diario.uitests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				TARGETED_DEVICE_FAMILY = 1;
+				TEST_TARGET_NAME = Aquario;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C00000000000000000000006 /* Build configuration list for PBXProject "Aquario" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C00000000000000000000008 /* Debug */,
+				C00000000000000000000009 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C00000000000000000000007 /* Build configuration list for PBXNativeTarget "Aquario" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C00000000000000000000010 /* Debug */,
+				C00000000000000000000011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D00000000000000000000006 /* Build configuration list for PBXNativeTarget "AquarioUITests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				D00000000000000000000007 /* Debug */,
+				D00000000000000000000008 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = C00000000000000000000000 /* Project object */;
+}
