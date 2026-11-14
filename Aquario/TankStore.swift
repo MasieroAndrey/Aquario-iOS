@@ -37,23 +37,46 @@ import SwiftData
         refreshReminders()
     }
 
-    func update(_ id: UUID, _ change: (inout Tank) -> Void) throws {
+    func update(_ id: UUID, _ change: (inout Tank) throws -> Void) throws {
         guard var tank = tanks.first(where: { $0.id == id }) else { throw AppError.missingTank }
-        change(&tank)
+        try change(&tank)
         try save(tank)
     }
 
-    func complete(_ selection: TaskSelection, log: TaskLog) throws {
-        try update(selection.tank.id) { tank in
+    func complete(_ selection: TaskSelection, log: TaskLog, test: WaterTest? = nil) throws {
+        try update(selection.tankID) { tank in
             guard let index = tank.tasks.firstIndex(where: { $0.id == selection.task.id }),
-                  !tank.tasks[index].finished, tank.tasks[index].due == selection.task.due,
-                  tank.tasks[index].anchor == selection.task.anchor else { return }
+                  !tank.tasks[index].draft, !tank.tasks[index].finished,
+                  tank.tasks[index].due == selection.task.due, tank.tasks[index].anchor == selection.task.anchor,
+                  tank.tasks[index].kind == selection.task.kind, tank.tasks[index].rule == selection.task.rule,
+                  tank.tasks[index].testParameters == selection.task.testParameters else { throw AppError.taskChanged }
             var recorded = log
-            recorded.taskID = selection.task.id
-            recorded.scheduledFor = selection.task.due
-            recorded.originalDue = selection.task.anchor ?? selection.task.due
+            let task = tank.tasks[index]
+            if let test {
+                guard task.kind == .test, !recorded.skipped, !test.readings.isEmpty,
+                      (task.testParameters ?? []).filter({ tank.parameters.contains($0) }).allSatisfy({ test.readings[$0] != nil }),
+                      !tank.tests.contains(where: { $0.id == test.id }) else { throw AppError.invalidTaskTest }
+                tank.tests.append(test)
+                recorded.testID = test.id
+            } else if task.kind == .test && !recorded.skipped {
+                throw AppError.invalidTaskTest
+            }
+            recorded.title = task.title
+            recorded.taskID = task.id
+            recorded.scheduledFor = task.due
+            recorded.originalDue = task.anchor ?? task.due
             tank.logs.append(recorded)
             tank.tasks[index].advance()
+        }
+    }
+
+    func undoCompletion(_ tankID: UUID, logID: UUID) throws {
+        try update(tankID) { tank in
+            guard let logIndex = tank.logs.firstIndex(where: { $0.id == logID }),
+                  let previous = tank.taskBeforeCompletion(tank.logs[logIndex]),
+                  let taskIndex = tank.tasks.firstIndex(where: { $0.id == previous.id }) else { throw AppError.taskChanged }
+            tank.tasks[taskIndex] = previous
+            tank.logs.remove(at: logIndex)
         }
     }
 

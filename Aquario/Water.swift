@@ -4,7 +4,6 @@ import Charts
 struct TodayScreen: View {
     @Environment(TankStore.self) private var store
     let tank: Tank
-    let openProfile: () -> Void
     let openWater: () -> Void
     let openAgenda: () -> Void
     @State private var test = false
@@ -12,60 +11,56 @@ struct TodayScreen: View {
     @State private var error: String?
     var body: some View {
         AquaPage {
-            AquariumCover(photo: tank.coverPhoto, title: tank.name, subtitle: tank.phase.rawValue, height: 150)
-            WaterStatusCard(tank: tank)
-            VStack(alignment: .leading, spacing: 12) {
-                if tank.phase == .setup {
-                    Button("Planejar fauna", systemImage: "fish", action: openProfile)
-                    PrimaryAction(title: "Iniciar ciclagem", icon: "play") {
-                        change { $0.phase = .cycling; $0.cycle = .start }
-                    }
-                } else {
-                    PrimaryAction(title: "Registrar teste", icon: "drop") { test = true }
-                    DetailRow(title: "Próxima medição", value: tank.nextMeasurement, icon: "clock")
+            AquariumCover(tank: tank, height: 242, detail: Date().formatted(.dateTime.weekday(.wide).day().month(.wide)))
+            if tank.phase == .setup {
+                PrimaryAction(title: "Iniciar ciclagem", icon: "play.fill") {
+                    change { $0.phase = .cycling; $0.cycle = .start }
                 }
+                NavigationLink {
+                    FaunaScreen(tankID: tank.id)
+                } label: {
+                    Label("Planejar fauna", systemImage: "fish")
+                }.buttonStyle(AquaActionStyle(prominent: false))
+            } else {
+                PrimaryAction(title: "Registrar teste", icon: "testtube.2") { test = true }
             }
             if tank.phase == .cycling {
-                AquaCard {
+                AquaCard(fill: AquaTheme.tint) {
                     VStack(alignment: .leading, spacing: 14) {
-                    SectionHeading(title: "Ciclagem")
-                    DetailRow(title: "Etapa", value: tank.cycle.rawValue)
-                    switch tank.cycle {
-                    case .start:
-                        Text("Registre os testes e as dosagens no histórico conforme acompanha a água.")
-                        Button("Começar acompanhamento") { change { $0.cycle = .monitor } }
-                    case .monitor:
-                        Button("Iniciar teste de verificação") { change { $0.cycle = .verify } }
-                    case .verify:
-                        Text("Registre a dose na Agenda e as leituras de verificação em Água.")
-                        Button("Confirmar conclusão") { confirmCycle = true }
-                        Button("Voltar ao acompanhamento") { change { $0.cycle = .monitor } }
-                    case .done:
-                        EmptyView()
-                    }
-                    }
-                }
-            }
-            if tank.phase != .setup {
-                SectionHeading(title: "Últimas leituras", detail: "Os resultados que merecem seu olhar.")
-                ParameterGrid(tank: tank, limit: 4)
-                Button("Ver todas as leituras", action: openWater)
-            }
-            SectionHeading(title: "Checklist do dia")
-            DailyChecklist(tank: tank)
-            Button("Abrir agenda", action: openAgenda)
-            DiaryCard(tank: tank)
-            if tank.phase == .active {
-                AquaCard {
-                    VStack(alignment: .leading, spacing: 12) {
-                        SectionHeading(title: "Equipamentos")
-                        ForEach(tank.inventory.filter { [.equipment, .filter, .light].contains($0.kind) }.prefix(3)) { item in
-                            DetailRow(title: item.name, value: item.kind.rawValue)
+                        SectionHeading(title: "Ciclagem")
+                        DetailRow(title: "Etapa", value: tank.cycle.rawValue)
+                        switch tank.cycle {
+                        case .start:
+                            Button("Começar acompanhamento") { change { $0.cycle = .monitor } }
+                        case .monitor:
+                            Button("Iniciar teste de verificação") { change { $0.cycle = .verify } }
+                        case .verify:
+                            Text("Registre a dose na Agenda e as leituras de verificação em Água.")
+                                .font(.subheadline).foregroundStyle(.secondary)
+                            Button("Confirmar conclusão") { confirmCycle = true }
+                            Button("Voltar ao acompanhamento") { change { $0.cycle = .monitor } }
+                        case .done:
+                            EmptyView()
                         }
-                        Button("Abrir ficha", action: openProfile)
                     }
                 }
             }
+            PageHeading(title: "Cuidados do dia", compact: true) {
+                Button("Agenda", systemImage: "arrow.right", action: openAgenda)
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
+            }
+            DailyChecklist(tank: tank)
+            PageHeading(title: "Água", compact: true) {
+                Button("Ver detalhes", systemImage: "arrow.right", action: openWater)
+                    .font(.subheadline.weight(.semibold))
+                    .frame(minHeight: 44)
+            }
+            WaterStatusCard(tank: tank)
+            if !tank.tests.isEmpty {
+                ParameterGrid(tank: tank, limit: 4, readingsOnly: true)
+            }
+            DiaryCard(tank: tank)
         }
         .sheet(isPresented: $test) { WaterTestEditor(tank: tank) }
         .confirmationDialog("Concluir a ciclagem?", isPresented: $confirmCycle, titleVisibility: .visible) {
@@ -82,43 +77,6 @@ struct TodayScreen: View {
     }
 }
 
-struct LatestReadings: View {
-    let tank: Tank
-    var limit: Int? = nil
-
-    var body: some View {
-        let checks = tank.checks
-        let rows = tank.parameters.map { parameter in
-            checks.first { $0.id == parameter } ?? Tank.Check(
-                id: parameter, test: tank.tests.filter { $0.readings[parameter] != nil }.max { $0.date < $1.date }
-            )
-        }
-        let prioritized = rows.filter { $0.test != nil || $0.due != nil } + rows.filter { $0.test == nil && $0.due == nil }
-        ForEach(prioritized.prefix(limit ?? prioritized.count)) { check in
-            CheckRow(check: check, monitored: tank.goals[tank.phase]?[check.id] != nil)
-        }
-    }
-}
-
-struct CheckRow: View {
-    let check: Tank.Check
-    var monitored = true
-    var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            DetailRow(title: check.id.rawValue, value: check.test?.readings[check.id]?.label(check.id) ?? "Sem leitura")
-            if let date = check.due {
-                Text(date <= Date() ? "Medição vencida · \(shortDate(date))" : "Medir até \(shortDate(date))")
-                    .font(.caption).foregroundStyle(.secondary)
-            }
-            if check.result == false {
-                Label("Fora da meta", systemImage: "exclamationmark.circle").font(.caption).foregroundStyle(.orange)
-            } else if monitored, check.result == nil, check.test != nil {
-                Text("Comparação inconclusiva").font(.caption).foregroundStyle(.secondary)
-            }
-        }
-    }
-}
-
 struct WaterScreen: View {
     let tank: Tank
     @State private var editing: WaterTest?
@@ -126,28 +84,39 @@ struct WaterScreen: View {
     @State private var parameter = Parameter.temperature
     var body: some View {
         AquaPage {
-            Section {
-                PrimaryAction(title: "Registrar teste", icon: "drop") { editing = WaterTest() }
+            PageHeading(title: "Qualidade da água") {
                 Button("Metas e intervalos", systemImage: "slider.horizontal.3") { goals = true }
+                    .buttonStyle(AquaIconButtonStyle())
             }
-            SectionHeading(title: "Sua água, de perto")
+            WaterStatusCard(tank: tank)
+            PrimaryAction(title: "Registrar teste", icon: "plus") { editing = WaterTest() }
+            SectionHeading(title: "Parâmetros")
             ParameterGrid(tank: tank)
-            Section("Evolução") {
-                ChoiceField(title: "Parâmetro", selection: $parameter, options: tank.parameters)
-                ParameterChart(tests: tank.tests, parameter: parameter)
-            }
-            Section("Histórico de testes") {
-                if tank.tests.isEmpty { Text("Nenhum teste registrado.").foregroundStyle(.secondary) }
-                ForEach(tank.tests.sorted { $0.date > $1.date }) { test in
-                    Button { editing = test } label: { TestRow(test: test, parameters: tank.parameters) }
-                        .buttonStyle(.plain)
+            SectionHeading(title: "Evolução")
+            AquaCard {
+                VStack(alignment: .leading, spacing: 14) {
+                    ChoiceField(title: "Parâmetro", selection: $parameter, options: tank.parameters)
+                        .pickerStyle(.menu)
+                    ParameterChart(tests: tank.tests, parameter: parameter)
                 }
             }
+            SectionHeading(title: "Histórico de testes")
+            if tank.tests.isEmpty {
+                EmptyCard(title: "Sem testes registrados", icon: "testtube.2", detail: "As medições salvas aparecem aqui.")
+            }
+            ForEach(tank.tests.sorted { $0.date > $1.date }) { test in
+                Button { editing = test } label: {
+                    AquaCard(padding: 16) { TestRow(test: test, parameters: tank.parameters) }
+                }.buttonStyle(.plain)
+            }
             if !tank.reference.isEmpty {
-                Section("Referência · leituras sem data") {
-                    ForEach(tank.parameters, id: \.self) { parameter in
-                        if let reading = tank.reference[parameter] {
-                            DetailRow(title: parameter.rawValue, value: reading.label(parameter))
+                SectionHeading(title: "Leituras de referência", detail: "Valores sem data")
+                AquaCard {
+                    VStack(spacing: 12) {
+                        ForEach(tank.parameters, id: \.self) { parameter in
+                            if let reading = tank.reference[parameter] {
+                                DetailRow(title: parameter.rawValue, value: reading.label(parameter))
+                            }
                         }
                     }
                 }
@@ -163,7 +132,11 @@ struct TestRow: View {
     let parameters: [Parameter]
     var body: some View {
         VStack(alignment: .leading, spacing: 5) {
-            Text(shortDate(test.date)).font(.headline)
+            HStack {
+                Text(shortDate(test.date)).font(.headline)
+                Spacer()
+                Image(systemName: "chevron.right").font(.caption.weight(.semibold)).foregroundStyle(AquaTheme.accent)
+            }.padding(.bottom, 4)
             ForEach(parameters, id: \.self) { parameter in
                 if let reading = test.readings[parameter] {
                     DetailRow(title: parameter.rawValue, value: reading.label(parameter))
@@ -186,9 +159,14 @@ struct ParameterChart: View {
                 if let reading = test.readings[parameter], let value = reading.value {
                     PointMark(x: .value("Data", test.date), y: .value(parameter.rawValue, value))
                         .symbol(by: .value("Resultado", reading.kind.rawValue))
+                        .foregroundStyle(AquaTheme.water)
+                        .symbolSize(48)
                         .accessibilityLabel(shortDate(test.date))
                         .accessibilityValue(reading.label(parameter))
                 }
+            }
+            .chartPlotStyle { plot in
+                plot.background(AquaTheme.waterTint.opacity(0.5), in: RoundedRectangle(cornerRadius: 10))
             }
             .chartYAxisLabel(parameter.unit)
             .frame(height: 180)
@@ -238,33 +216,50 @@ struct WaterTestEditor: View {
     var task: RoutineTask? = nil
     @State var test = WaterTest()
     @State private var drafts: [Parameter: ReadingDraft] = [:]
+    private var required: [Parameter] { (task?.testParameters ?? []).filter { tank.parameters.contains($0) } }
+    private var parameters: [Parameter] { required.isEmpty ? tank.parameters : required }
+
     var body: some View {
-        let valid = drafts.contains { $0.value.choice != .empty } && drafts.allSatisfy { $0.value.valid(for: $0.key) }
+        let valid = drafts.values.contains { $0.choice != .empty } &&
+            drafts.allSatisfy { $0.value.valid(for: $0.key) } &&
+            required.allSatisfy { drafts[$0]?.reading != nil }
         EditorShell(title: "Teste da água", valid: valid, save: save) {
-            DatePicker("Data e hora", selection: $test.date, in: ...Date())
-            Section("Resultados") {
-                ForEach(tank.parameters, id: \.self) { parameter in
+            Section("Registro") {
+                DatePicker("Data e hora", selection: $test.date, in: ...Date())
+            }
+            Section {
+                ForEach(parameters) { parameter in
                     ReadingField(parameter: parameter, draft: Binding(
                         get: { drafts[parameter] ?? ReadingDraft() }, set: { drafts[parameter] = $0 }
                     ))
                 }
+            } header: {
+                Text("Resultados")
+            } footer: {
+                if !required.isEmpty { Text("Preencha todos os resultados para concluir o teste programado.") }
             }
-            NotesField(value: $test.notes)
+            Section { NotesField(value: $test.notes) }
         }
         .onAppear { drafts = test.readings.mapValues { ReadingDraft($0) } }
     }
 
     private func save() throws {
         test.readings = drafts.compactMapValues(\.reading)
-        try store.update(tank.id) { current in
-            current.tests.removeAll { $0.id == test.id }
-            current.tests.append(test)
-            if let task, let index = current.tasks.firstIndex(where: {
-                $0.id == task.id && !$0.finished && $0.due == task.due && $0.anchor == task.anchor
-            }) {
-                current.logs.append(TaskLog(title: task.title, kind: .test, notes: test.notes, testID: test.id,
-                                           taskID: task.id, scheduledFor: task.due, originalDue: task.anchor ?? task.due))
-                current.tasks[index].advance()
+        if let task {
+            try store.complete(TaskSelection(tankID: tank.id, task: task),
+                               log: TaskLog(title: task.title, kind: .test, date: test.date, notes: test.notes),
+                               test: test)
+        } else {
+            try store.update(tank.id) { current in
+                if let index = current.tests.firstIndex(where: { $0.id == test.id }) {
+                    current.tests[index] = test
+                    for logIndex in current.logs.indices where current.logs[logIndex].testID == test.id {
+                        current.logs[logIndex].date = test.date
+                        current.logs[logIndex].notes = test.notes
+                    }
+                } else {
+                    current.tests.append(test)
+                }
             }
         }
     }

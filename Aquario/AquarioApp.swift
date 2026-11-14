@@ -3,7 +3,15 @@ import SwiftData
 import UniformTypeIdentifiers
 
 @main struct AquarioApp: App {
-    private let startup = Result { try TankStore() }
+    private let startup = Result {
+        #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-testing") {
+            return try TankStore(configuration: ModelConfiguration(isStoredInMemoryOnly: true, cloudKitDatabase: .none),
+                                 remindersEnabled: false)
+        }
+        #endif
+        return try TankStore()
+    }
     @AppStorage("appearance") private var appearance = Appearance.system
     var body: some Scene {
         WindowGroup {
@@ -11,6 +19,7 @@ import UniformTypeIdentifiers
             case .success(let store):
                 AquariumList().environment(store)
                     .tint(AquaTheme.accent)
+                    .environment(\.locale, Locale(identifier: "pt_BR"))
                     .preferredColorScheme(appearance.scheme)
             case .failure(let error):
                 ContentUnavailableView("Não foi possível abrir os registros", systemImage: "externaldrive.badge.exclamationmark",
@@ -53,12 +62,12 @@ struct AquariumList: View {
     var body: some View {
         NavigationStack(path: $path) {
             AquaPage {
-                Text("Um olhar para cada ecossistema.").font(.subheadline).foregroundStyle(.secondary)
                 if store.tanks.isEmpty {
-                    ContentUnavailableView("Seu primeiro aquário", systemImage: "water.waves",
-                                           description: Text("Cadastre um aquário para acompanhar a água, a fauna e a rotina."))
+                    AquariumCover(tank: Tank(name: "Seu primeiro aquário"), height: 244, showsTankDetails: false)
+                    Text("Acompanhe a água, a fauna e a rotina do seu aquário.")
+                        .font(.subheadline).foregroundStyle(AquaTheme.muted)
                     PrimaryAction(title: "Cadastrar primeiro aquário", icon: "plus") { create = true }
-                    Button("Usar meu aquário de 250 L como modelo") {
+                    Button("Usar modelo plantado de 250 L", systemImage: "leaf") {
                         let tank = Tank.template()
                         do { try store.save(tank); path.append(tank.id) } catch { self.error = error.localizedDescription }
                     }
@@ -70,6 +79,8 @@ struct AquariumList: View {
                 }
             }
             .navigationTitle("Meus aquários")
+            .navigationBarTitleDisplayMode(.large)
+            .toolbarBackground(AquaTheme.background, for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {
                     Button("Ajustes", systemImage: "gearshape") { settings = true }.labelStyle(.iconOnly)
@@ -101,20 +112,23 @@ struct AquariumList: View {
 struct TankCard: View {
     var tank: Tank
     var body: some View {
-        VStack(alignment: .leading, spacing: 12) {
-            AquariumCover(photo: tank.coverPhoto, title: tank.name,
-                          subtitle: "\(tank.kind.rawValue) · \(decimal(tank.gross)) L")
-            HStack(alignment: .top) {
-                VStack(alignment: .leading, spacing: 6) {
-                    Text(tank.phase.rawValue).font(.caption).foregroundStyle(.secondary)
-                    Text(tank.status.0).font(.headline)
-                    Text(tank.status.1).font(.subheadline).foregroundStyle(.secondary)
-                }
-                Spacer()
-                Image(systemName: "arrow.up.right").foregroundStyle(AquaTheme.accent)
-            }.padding(.horizontal, 18).padding(.bottom, 18)
-        }.background(AquaTheme.surface, in: RoundedRectangle(cornerRadius: 24))
-
+        let status = tank.waterStatus
+        AquaCard(padding: 0, radius: 28) {
+            VStack(alignment: .leading, spacing: 0) {
+                AquariumCover(tank: tank, height: 212)
+                HStack(spacing: 10) {
+                    AquaIcon(symbol: status.symbol, color: status.color, fill: status.color.opacity(0.12))
+                    VStack(alignment: .leading, spacing: 3) {
+                        Text(status.title).font(.subheadline.weight(.semibold))
+                        Text(status.detail).font(.caption).foregroundStyle(AquaTheme.muted)
+                    }
+                    Spacer(minLength: 0)
+                    Image(systemName: "arrow.up.right").font(.subheadline.weight(.semibold))
+                        .foregroundStyle(AquaTheme.accent).accessibilityHidden(true)
+                }.padding(.horizontal, 16).padding(.vertical, 12)
+            }
+        }
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -157,7 +171,10 @@ struct SettingsScreen: View {
                 try backup.validate()
                 pending = backup
                 confirm = true
-            } catch { self.error = "O arquivo não pôde ser lido como backup do Aquario." }
+            } catch {
+                if (error as? CocoaError)?.code == .userCancelled { return }
+                self.error = "O arquivo não pôde ser lido como backup do Aquario."
+            }
         }
         .confirmationDialog("Substituir os registros atuais pelo backup?", isPresented: $confirm, titleVisibility: .visible) {
             Button("Restaurar \(pending?.tanks.count ?? 0) aquários", role: .destructive) {
@@ -176,6 +193,15 @@ struct TankEditor: View {
     @State private var gross = ""
     @State private var net = ""
     @State private var photoLoading = false
+    @State private var length = ""
+    @State private var width = ""
+    @State private var height = ""
+    private var suggestedVolume: Double? {
+        guard let length = length.numeric, let width = width.numeric, let height = height.numeric,
+              length > 0, width > 0, height > 0 else { return nil }
+        let volume = length * width * height / 1000
+        return volume.isFinite ? volume : nil
+    }
     private var valid: Bool {
         guard !photoLoading, !tank.name.trimmed.isEmpty, let gross = gross.numeric, gross > 0 else { return false }
         return net.trimmed.isEmpty || net.numeric.map { $0 > 0 && $0 <= gross } == true
@@ -188,14 +214,44 @@ struct TankEditor: View {
             tank.net = net.numeric
             try onSave(tank)
         }) {
-            Section("Foto de capa") { PhotoField(title: "Escolher capa", data: $tank.coverPhoto, loading: $photoLoading, allowsCamera: true) }
-            TextField("Nome", text: $tank.name)
-            ChoiceField(title: "Tipo", selection: $tank.kind, options: TankKind.allCases).disabled(tank.gross > 0).accessibilityIdentifier("tank-kind")
-            DecimalField(title: "Volume bruto (L)", value: $gross)
-            DecimalField(title: "Volume real (L), opcional", value: $net)
-            if tank.gross == 0 {
-                ChoiceField(title: "Fase inicial", selection: $tank.phase, options: Phase.allCases)
-            } else { DetailRow(title: "Fase", value: tank.phase.rawValue) }
+            Section("Aquário") {
+                TextField("Nome", text: $tank.name)
+                ChoiceField(title: "Tipo", selection: $tank.kind, options: TankKind.allCases)
+                    .disabled(tank.gross > 0).accessibilityIdentifier("tank-kind")
+                if tank.gross == 0 {
+                    ChoiceField(title: "Fase inicial", selection: $tank.phase, options: Phase.allCases)
+                } else {
+                    DetailRow(title: "Fase", value: tank.phase.rawValue)
+                }
+            }
+            Section {
+                DecimalField(title: "Volume bruto (L)", value: $gross)
+                DecimalField(title: "Volume útil (L), opcional", value: $net)
+            } header: {
+                Text("Volume")
+            } footer: {
+                if let useful = net.numeric, let total = gross.numeric, useful > total {
+                    Text("O volume útil deve ser menor ou igual ao volume bruto.")
+                }
+            }
+            Section {
+                DecimalField(title: "Comprimento (cm)", value: $length)
+                DecimalField(title: "Largura (cm)", value: $width)
+                DecimalField(title: "Altura (cm)", value: $height)
+                if let volume = suggestedVolume {
+                    LabeledContent("Volume calculado", value: "\(decimal(volume)) L")
+                    Text("Estimativa com desconto de 12%: \(decimal(volume * 0.88)) L.")
+                        .font(.footnote).foregroundStyle(.secondary)
+                    Button("Usar volume calculado") { gross = decimal(volume) }
+                }
+            } header: {
+                Text("Medidas opcionais")
+            } footer: {
+                Text("Informe as três medidas internas para sugerir a litragem.")
+            }
+            Section("Foto de capa") {
+                PhotoField(title: "Escolher capa", data: $tank.coverPhoto, loading: $photoLoading, allowsCamera: true)
+            }
         }
         .onAppear {
             gross = tank.gross > 0 ? decimal(tank.gross) : ""
@@ -213,18 +269,18 @@ struct TankDestination: View {
     var body: some View {
         if let tank = store.tanks.first(where: { $0.id == id }) {
             TabView(selection: $tab) {
-                TodayScreen(tank: tank, openProfile: { tab = .profile }, openWater: { tab = .water }, openAgenda: { tab = .routine })
-                    .tabItem { Label("Hoje", systemImage: "house") }.tag(TankTab.today)
+                TodayScreen(tank: tank, openWater: { tab = .water }, openAgenda: { tab = .routine })
+                    .tabItem { Label("Hoje", systemImage: "house.fill") }.tag(TankTab.today)
                 WaterScreen(tank: tank)
-                    .tabItem { Label("Água", systemImage: "drop") }.tag(TankTab.water)
+                    .tabItem { Label("Água", systemImage: "drop.fill") }.tag(TankTab.water)
                 RoutineScreen(tank: tank)
                     .tabItem { Label("Agenda", systemImage: "calendar") }.tag(TankTab.routine)
                 ProfileScreen(tank: tank)
-                    .tabItem { Label("Ficha", systemImage: "list.bullet.rectangle") }.tag(TankTab.profile)
+                    .tabItem { Label("Ficha", systemImage: "list.bullet.rectangle.fill") }.tag(TankTab.profile)
             }
             .tint(AquaTheme.accent)
             .toolbarBackground(AquaTheme.background, for: .navigationBar)
-            .navigationTitle(tank.name).navigationBarTitleDisplayMode(.inline)
+            .navigationTitle(tab == .today ? "" : tank.name).navigationBarTitleDisplayMode(.inline)
             .navigationBarBackButtonHidden()
             .toolbar {
                 ToolbarItem(placement: .topBarLeading) {

@@ -4,13 +4,28 @@ import PhotosUI
 import AVFoundation
 
 enum AquaTheme {
-    static let accent = adaptive(0x087F79, 0x54D6C2)
-    static let onAccent = adaptive(0xFFFFFF, 0x082B2B)
-    static let background = adaptive(0xF1F6F5, 0x08171D)
-    static let surface = adaptive(0xFFFFFF, 0x14272F)
-    static let border = adaptive(0xDFE9E6, 0x284049)
-    static let ink = adaptive(0x153A43, 0xEDF8F5)
-    static let warning = adaptive(0x986400, 0xFFD180)
+    static let accent = adaptive(0x175A4D, 0xA4E3CA)
+    static let onAccent = adaptive(0xFFFFFF, 0x0D342B)
+    static let background = adaptive(0xF2F3EC, 0x101B19)
+    static let tint = adaptive(0xE0EBDF, 0x264139)
+    static let water = adaptive(0x285B79, 0xAFDAF6)
+    static let waterTint = adaptive(0xE1EEF2, 0x243C4A)
+    static let surface = adaptive(0xFCFDF8, 0x192824)
+    static let border = adaptive(0xD8E0D6, 0x344840)
+    static let ink = adaptive(0x172F29, 0xF0F6ED)
+    static let muted = adaptive(0x51665D, 0xAFC3B8)
+    static let warning = adaptive(0x855316, 0xFFD180)
+    static let warmTint = adaptive(0xF5EADB, 0x403426)
+
+    static let feature = LinearGradient(colors: [Color(red: 0.07, green: 0.27, blue: 0.24),
+                                                  Color(red: 0.04, green: 0.15, blue: 0.16)],
+                                        startPoint: .topLeading, endPoint: .bottomTrailing)
+    static let mint = Color(red: 0.72, green: 0.91, blue: 0.81)
+
+    static func title(_ style: Font.TextStyle) -> Font {
+        .system(style, design: .serif, weight: .semibold)
+    }
+
     static func adaptive(_ light: UInt32, _ dark: UInt32) -> Color {
         Color(uiColor: UIColor { traits in
             let hex = traits.userInterfaceStyle == .dark ? dark : light
@@ -22,11 +37,14 @@ enum AquaTheme {
 
 struct AquaCard<Content: View>: View {
     var padding: CGFloat = 20
+    var fill = AquaTheme.surface
+    var radius: CGFloat = 22
     @ViewBuilder var content: () -> Content
     var body: some View {
+        let shape = RoundedRectangle(cornerRadius: radius)
         content().frame(maxWidth: .infinity, alignment: .leading).padding(padding)
-            .background(AquaTheme.surface, in: RoundedRectangle(cornerRadius: 24))
-            .overlay(RoundedRectangle(cornerRadius: 24).strokeBorder(AquaTheme.border.opacity(0.7)))
+            .background(fill, in: shape)
+            .overlay { shape.strokeBorder(AquaTheme.border.opacity(0.85)).allowsHitTesting(false) }
     }
 }
 
@@ -34,11 +52,94 @@ struct AquaPage<Content: View>: View {
     @ViewBuilder var content: () -> Content
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 22, content: content)
-                .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 28)
+            VStack(alignment: .leading, spacing: 20, content: content)
+                .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 36)
+                .frame(maxWidth: 640)
+                .frame(maxWidth: .infinity, alignment: .top)
         }
-        .background(AquaTheme.background)
+        .background(AquaTheme.background.ignoresSafeArea())
         .foregroundStyle(AquaTheme.ink)
+    }
+}
+
+struct PageHeading<Action: View>: View {
+    let title: String
+    var detail: String? = nil
+    var compact = false
+    @ViewBuilder var action: () -> Action
+
+    var body: some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .center, spacing: 12) {
+                heading.fixedSize(horizontal: true, vertical: false)
+                Spacer(minLength: 0)
+                action()
+            }
+            VStack(alignment: .leading, spacing: 4) {
+                heading
+                action()
+            }
+        }.frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private var heading: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(AquaTheme.title(compact ? .title2 : .largeTitle))
+                .accessibilityAddTraits(.isHeader)
+            if let detail { Text(detail).font(.subheadline).foregroundStyle(AquaTheme.muted) }
+        }
+    }
+}
+
+extension PageHeading where Action == EmptyView {
+    init(title: String, detail: String? = nil) {
+        self.init(title: title, detail: detail, action: { EmptyView() })
+    }
+}
+
+struct EmptyCard: View {
+    let title: String
+    let icon: String
+    let detail: String
+
+    var body: some View {
+        AquaCard(padding: 16) {
+            HStack(alignment: .top, spacing: 12) {
+                AquaIcon(symbol: icon)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(title).font(.headline)
+                    Text(detail).font(.subheadline).foregroundStyle(.secondary)
+                }
+            }.accessibilityElement(children: .combine)
+        }
+    }
+}
+
+struct AquaIcon: View {
+    let symbol: String
+    var color = AquaTheme.accent
+    var fill = AquaTheme.tint
+
+    var body: some View {
+        Image(systemName: symbol)
+            .font(.body.weight(.semibold))
+            .foregroundStyle(color)
+            .frame(width: 36, height: 36)
+            .background(fill, in: RoundedRectangle(cornerRadius: 11))
+            .accessibilityHidden(true)
+    }
+}
+
+struct AquaIconButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .labelStyle(.iconOnly)
+            .font(.body.weight(.semibold))
+            .frame(width: 44, height: 44)
+            .foregroundStyle(AquaTheme.accent)
+            .background(AquaTheme.tint, in: Circle())
+            .contentShape(Circle())
+            .opacity(configuration.isPressed ? 0.76 : 1)
     }
 }
 
@@ -47,8 +148,8 @@ struct SectionHeading: View {
     var detail: String? = nil
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text(title).font(.title3.bold())
-            if let detail { Text(detail).font(.subheadline).foregroundStyle(.secondary) }
+            Text(title).font(AquaTheme.title(.title2)).accessibilityAddTraits(.isHeader)
+            if let detail { Text(detail).font(.subheadline).foregroundStyle(AquaTheme.muted) }
         }
     }
 }
@@ -65,65 +166,175 @@ struct StatusBadge: View {
 }
 
 struct AquariumCover: View {
-    var photo: Data?
-    var title: String
-    var subtitle: String
-    var height: CGFloat = 190
+    let tank: Tank
+    var height: CGFloat = 218
+    var detail: String? = nil
+    var showsTankDetails = true
+
+    private static let planted = coverImage(named: "preview-planted")
+    private static let reef = coverImage(named: "preview-reef")
+
+    private var image: UIImage? {
+        if let photo = tank.coverPhoto, let image = UIImage(data: photo) { return image }
+        return tank.kind == .fresh ? Self.planted : Self.reef
+    }
+
     var body: some View {
-        ZStack(alignment: .bottomLeading) {
-            GeometryReader { geometry in
-                if let photo, let image = UIImage(data: photo) {
-                    Image(uiImage: image).resizable().scaledToFill()
-                        .frame(width: geometry.size.width, height: geometry.size.height).clipped()
-                } else {
-                    LinearGradient(colors: [Color(red: 0.04, green: 0.36, blue: 0.40), Color(red: 0.02, green: 0.12, blue: 0.19)],
-                                   startPoint: .topLeading, endPoint: .bottomTrailing)
-                    Image(systemName: "water.waves").font(.system(size: 110, weight: .ultraLight))
-                        .foregroundStyle(.white.opacity(0.12)).rotationEffect(.degrees(-12))
-                        .position(x: geometry.size.width * 0.72, y: geometry.size.height * 0.45)
+        VStack(alignment: .leading, spacing: 12) {
+            if let detail {
+                Text(detail)
+                    .font(.subheadline.weight(.medium))
+                    .foregroundStyle(AquaTheme.mint)
+            }
+            Spacer(minLength: 54)
+            Text(tank.name).font(AquaTheme.title(.largeTitle)).accessibilityAddTraits(.isHeader)
+            if showsTankDetails {
+                ViewThatFits(in: .horizontal) {
+                    HStack(spacing: 10) { metadata.fixedSize(horizontal: true, vertical: false) }
+                    VStack(alignment: .leading, spacing: 8) { metadata }
                 }
             }
-            LinearGradient(colors: [.clear, .black.opacity(0.7)], startPoint: .top, endPoint: .bottom)
-            VStack(alignment: .leading, spacing: 6) {
-                Text(title).font(.title2.bold())
-                Text(subtitle).font(.subheadline)
-            }.foregroundStyle(.white).padding(20)
         }
-        .frame(height: height).clipShape(RoundedRectangle(cornerRadius: 24))
+        .foregroundStyle(.white)
+        .padding(20)
+        .frame(maxWidth: .infinity, minHeight: height, alignment: .bottomLeading)
+        .background {
+            GeometryReader { geometry in
+                ZStack {
+                    AquaTheme.feature
+                    if let image {
+                        Image(uiImage: image).resizable().scaledToFill()
+                            .frame(width: geometry.size.width, height: geometry.size.height).clipped()
+                    }
+                    LinearGradient(stops: [
+                        .init(color: .black.opacity(0.63), location: 0),
+                        .init(color: .black.opacity(0.10), location: 0.30),
+                        .init(color: Color(red: 0.02, green: 0.09, blue: 0.07).opacity(0.83), location: 0.71),
+                        .init(color: Color(red: 0.02, green: 0.09, blue: 0.07).opacity(0.96), location: 1)
+                    ], startPoint: .top, endPoint: .bottom)
+                }
+            }.accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 28))
         .accessibilityElement(children: .combine)
+    }
+
+    @ViewBuilder private var metadata: some View {
+        Text("\(tank.kind.rawValue) · \(decimal(tank.gross)) L")
+            .font(.subheadline.weight(.medium))
+        Text(tank.phase.rawValue)
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(AquaTheme.mint)
+            .padding(.horizontal, 10).padding(.vertical, 6)
+            .background(.white.opacity(0.14), in: Capsule())
+    }
+
+    private static func coverImage(named name: String) -> UIImage? {
+        guard let url = Bundle.main.url(forResource: name, withExtension: "jpg") else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }
+}
+
+struct DashboardTile: View {
+    let title: String
+    let icon: String
+    var detail: String? = nil
+    var color = AquaTheme.accent
+    var fill = AquaTheme.tint
+
+    var body: some View {
+        AquaCard(padding: 16, fill: fill) {
+            VStack(alignment: .leading, spacing: 10) {
+                HStack {
+                    Image(systemName: icon)
+                        .font(.title2.weight(.medium)).foregroundStyle(color)
+                        .accessibilityHidden(true)
+                    Spacer(minLength: 0)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.semibold)).foregroundStyle(AquaTheme.accent)
+                        .accessibilityHidden(true)
+                }
+                Text(title).font(AquaTheme.title(.title3))
+                if let detail {
+                    Text(detail).font(.caption).foregroundStyle(AquaTheme.muted)
+                }
+            }.frame(minHeight: 84, maxHeight: .infinity, alignment: .topLeading)
+        }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+private extension Parameter {
+    var symbol: String {
+        switch self {
+        case .temperature: "thermometer.medium"
+        case .ph: "testtube.2"
+        case .salinity: "water.waves"
+        case .gh, .kh, .alkalinity: "gauge.with.dots.needle.33percent"
+        default: "drop"
+        }
     }
 }
 
 struct WaterStatusCard: View {
     let tank: Tank
+
     var body: some View {
-        let checks = tank.checks
-        let good = checks.filter { $0.result == true && ($0.due ?? .distantPast) > Date() }.count
-        let outside = checks.filter { $0.result == false }.count
-        let stale = checks.filter { ($0.due ?? .distantFuture) <= Date() }.count
-        AquaCard {
-            VStack(alignment: .leading, spacing: 14) {
-                Label("A água do seu aquário", systemImage: "drop").font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
-                Text(tank.status.0).font(.title2.bold())
-                if checks.isEmpty {
-                    Text("Defina as metas para acompanhar os resultados.").font(.subheadline).foregroundStyle(.secondary)
-                } else {
-                    Text("\(good) de \(checks.count) parâmetros dentro da meta e em dia")
-                        .font(.subheadline).foregroundStyle(.secondary)
-                    ViewThatFits(in: .horizontal) {
-                        HStack { badges(outside: outside, stale: stale) }
-                        VStack(alignment: .leading) { badges(outside: outside, stale: stale) }
-                    }
+        let status = tank.waterStatus
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(alignment: .top, spacing: 12) {
+                VStack(alignment: .leading, spacing: 5) {
+                    Text(status.title).font(AquaTheme.title(.title))
+                    Text(status.detail).font(.subheadline).foregroundStyle(AquaTheme.mint)
                 }
+                Spacer(minLength: 0)
+                AquaIcon(symbol: status.symbol, color: status.highlight, fill: .white.opacity(0.12))
             }
+            if let next = tank.nextMeasurement {
+                Rectangle().fill(.white.opacity(0.18)).frame(height: 1)
+                Label(next, systemImage: "clock")
+                    .font(.caption.weight(.medium)).foregroundStyle(AquaTheme.mint)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(20)
+        .foregroundStyle(.white)
+        .background {
+            ZStack(alignment: .trailing) {
+                AquaTheme.feature
+                Image(systemName: "water.waves")
+                    .font(.system(size: 94, weight: .ultraLight))
+                    .foregroundStyle(.white.opacity(0.09))
+                    .rotationEffect(.degrees(-16))
+                    .offset(x: 18, y: 13)
+            }.accessibilityHidden(true)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 24))
+        .accessibilityElement(children: .combine)
+    }
+}
+
+extension Tank.WaterStatus {
+    var symbol: String {
+        switch self {
+        case .outside: "exclamationmark.circle"
+        case .overdue: "clock"
+        case .missing, .unconfigured: "drop"
+        case .healthy: "checkmark.circle"
         }
     }
 
-    @ViewBuilder private func badges(outside: Int, stale: Int) -> some View {
-        if outside > 0 { StatusBadge(title: "\(outside) fora da meta", icon: "exclamationmark.circle", color: AquaTheme.warning) }
-        if stale > 0 { StatusBadge(title: "\(stale) vencidos", icon: "clock", color: AquaTheme.warning) }
-        if outside == 0 && stale == 0 {
-            StatusBadge(title: tank.status.1, icon: tank.status.0 == "Dentro das metas" ? "checkmark.circle" : "info.circle")
+    var color: Color {
+        switch self {
+        case .outside, .overdue: AquaTheme.warning
+        case .missing, .unconfigured, .healthy: AquaTheme.accent
+        }
+    }
+
+    var highlight: Color {
+        switch self {
+        case .outside, .overdue: Color(red: 1, green: 0.82, blue: 0.60)
+        case .missing, .unconfigured, .healthy: AquaTheme.mint
         }
     }
 }
@@ -141,33 +352,70 @@ extension Goal {
 struct ParameterTile: View {
     let tank: Tank
     let parameter: Parameter
+    var check: Tank.Check? = nil
+    var opensDetail = false
     var body: some View {
-        let latest = tank.tests.filter { $0.readings[parameter] != nil }.max { $0.date < $1.date }
+        let latest = tank.latestTest(for: parameter)
         let reading = latest?.readings[parameter]
-        let check = tank.checks.first { $0.id == parameter }
-        AquaCard(padding: 16) {
+        let goal = tank.goals[tank.phase]?[parameter]
+        AquaCard(padding: 14) {
             VStack(alignment: .leading, spacing: 10) {
-                Label(parameter.rawValue, systemImage: parameter == .temperature ? "thermometer.medium" : "drop")
-                    .font(.subheadline.weight(.medium)).foregroundStyle(.secondary)
-                Text(reading?.label(parameter) ?? "—").font(.system(.title2, design: .rounded, weight: .bold))
-                    .fixedSize(horizontal: false, vertical: true)
-                Text(tank.goals[tank.phase]?[parameter]?.summary ?? "Meta não definida").font(.caption).foregroundStyle(.secondary)
+                HStack(alignment: .top, spacing: 6) {
+                    AquaIcon(symbol: parameter.symbol, color: AquaTheme.water, fill: AquaTheme.waterTint)
+                    Spacer(minLength: 0)
+                    if opensDetail {
+                        Image(systemName: "arrow.up.right")
+                            .font(.caption.weight(.semibold)).foregroundStyle(AquaTheme.muted)
+                            .accessibilityHidden(true)
+                    }
+                }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(parameter.rawValue).font(.subheadline.weight(.semibold)).foregroundStyle(AquaTheme.muted)
+                    if let reading {
+                        if reading.kind == .number, let value = reading.value {
+                            numericReading(value)
+                        } else {
+                            Text(reading.label(parameter)).font(AquaTheme.title(.title3))
+                        }
+                    } else {
+                        Text("Sem leitura").font(.subheadline).foregroundStyle(AquaTheme.muted)
+                    }
+                }
+                if let goal {
+                    Text(goal.summary).font(.caption).foregroundStyle(AquaTheme.muted)
+                }
                 if check?.result == false {
                     StatusBadge(title: "Fora da meta", icon: "exclamationmark.circle", color: AquaTheme.warning)
                 } else if let due = check?.due, due <= Date() {
                     StatusBadge(title: "Medição vencida", icon: "clock", color: AquaTheme.warning)
                 } else if check?.result == true {
                     StatusBadge(title: "Dentro da meta", icon: "checkmark.circle")
-                } else {
-                    Text(reading == nil ? "Sem leitura" : "Sem comparação conclusiva").font(.caption).foregroundStyle(.secondary)
+                } else if reading != nil, goal != nil {
+                    Text("Resultado inconclusivo").font(.caption).foregroundStyle(AquaTheme.muted)
                 }
-                NumericSparkline(tests: tank.tests, parameter: parameter).frame(height: 32).accessibilityHidden(true)
+                NumericSparkline(tests: tank.tests, parameter: parameter).accessibilityHidden(true)
                 if let latest {
-                    Text(latest.date, format: .dateTime.day().month().hour().minute()).font(.caption2).foregroundStyle(.secondary)
+                    Text(shortDate(latest.date)).font(.caption2).foregroundStyle(AquaTheme.muted)
                 }
             }.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .accessibilityElement(children: .combine)
+    }
+
+    private func numericReading(_ value: Double) -> some View {
+        ViewThatFits(in: .horizontal) {
+            HStack(alignment: .firstTextBaseline, spacing: 4) { measurement(value) }
+            VStack(alignment: .leading, spacing: 3) { measurement(value) }
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Reading(kind: .number, value: value).label(parameter))
+    }
+
+    @ViewBuilder private func measurement(_ value: Double) -> some View {
+        Text(decimal(value)).font(AquaTheme.title(.title)).monospacedDigit()
+        if !parameter.unit.isEmpty {
+            Text(parameter.unit).font(.caption.weight(.medium)).foregroundStyle(AquaTheme.muted)
+        }
     }
 }
 
@@ -180,9 +428,10 @@ struct NumericSparkline: View {
             Chart(Array(values)) { test in
                 if let value = test.readings[parameter]?.value {
                     LineMark(x: .value("Data", test.date), y: .value("Valor", value))
-                        .foregroundStyle(AquaTheme.accent)
+                        .foregroundStyle(AquaTheme.water)
+                        .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                 }
-            }.chartXAxis(.hidden).chartYAxis(.hidden).chartYScale(domain: .automatic(includesZero: false))
+            }.frame(height: 28).chartXAxis(.hidden).chartYAxis(.hidden).chartYScale(domain: .automatic(includesZero: false))
         }
     }
 }
@@ -191,30 +440,34 @@ struct ParameterGrid: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     let tank: Tank
     var limit: Int? = nil
+    var readingsOnly = false
     @State private var selected: Parameter?
-    private var ordered: [Parameter] {
-        tank.parameters.sorted {
-            func rank(_ parameter: Parameter) -> Int {
-                guard let check = tank.checks.first(where: { $0.id == parameter }) else { return 3 }
-                if check.result == false { return 0 }
-                if (check.due ?? .distantFuture) <= Date() { return 1 }
-                return check.result == nil ? 2 : 3
-            }
-            if rank($0) == rank($1) {
-                return (tank.parameters.firstIndex(of: $0) ?? 0) < (tank.parameters.firstIndex(of: $1) ?? 0)
-            }
-            return rank($0) < rank($1)
-        }
-    }
+
     var body: some View {
-        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), alignment: .top), count: typeSize.isAccessibilitySize ? 1 : 2), spacing: 12) {
+        let checks = Dictionary(uniqueKeysWithValues: tank.checks.map { ($0.id, $0) })
+        let now = Date()
+        let ordered = tank.parameters.enumerated().filter { _, parameter in
+            !readingsOnly || tank.latestTest(for: parameter) != nil
+        }.sorted {
+            (rank(checks[$0.element], now: now), $0.offset) < (rank(checks[$1.element], now: now), $1.offset)
+        }.map(\.element)
+        let columns = typeSize >= .xxxLarge ? 1 : 2
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 10, alignment: .top), count: columns), spacing: 10) {
             ForEach(Array(ordered.prefix(limit ?? ordered.count)), id: \.self) { parameter in
-                Button { selected = parameter } label: { ParameterTile(tank: tank, parameter: parameter) }
-                    .buttonStyle(.plain)
+                Button { selected = parameter } label: {
+                    ParameterTile(tank: tank, parameter: parameter, check: checks[parameter], opensDetail: true)
+                }.buttonStyle(.plain)
             }
         }
         .sheet(item: $selected) { parameter in ParameterDetail(tank: tank, parameter: parameter) }
     }
+    private func rank(_ check: Tank.Check?, now: Date) -> Int {
+        guard let check else { return 3 }
+        if check.result == false { return 0 }
+        if (check.due ?? .distantFuture) <= now { return 1 }
+        return check.result == nil ? 2 : 3
+    }
+
 }
 
 struct ParameterDetail: View {
@@ -224,7 +477,7 @@ struct ParameterDetail: View {
     var body: some View {
         NavigationStack {
             AquaPage {
-                ParameterTile(tank: tank, parameter: parameter)
+                ParameterTile(tank: tank, parameter: parameter, check: tank.checks.first { $0.id == parameter })
                 AquaCard { ParameterChart(tests: tank.tests, parameter: parameter) }
                 SectionHeading(title: "Histórico")
                 ForEach(tank.tests.filter { $0.readings[parameter] != nil }.sorted { $0.date > $1.date }) { test in

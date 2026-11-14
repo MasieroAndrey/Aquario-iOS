@@ -37,10 +37,28 @@ struct PrimaryAction: View {
     var action: () -> Void
     var body: some View {
         Button(action: action) {
-            Label(title, systemImage: icon).frame(maxWidth: .infinity, minHeight: 30)
+            Label(title, systemImage: icon)
         }
-        .buttonStyle(.borderedProminent).tint(AquaTheme.accent).foregroundStyle(AquaTheme.onAccent).controlSize(.large)
-        .buttonBorderShape(.roundedRectangle(radius: 16))
+        .buttonStyle(AquaActionStyle())
+    }
+}
+
+struct AquaActionStyle: ButtonStyle {
+    @Environment(\.isEnabled) private var enabled
+    var prominent = true
+
+    func makeBody(configuration: Configuration) -> some View {
+        let shape = RoundedRectangle(cornerRadius: 18)
+        configuration.label
+            .font(.body.weight(.semibold))
+            .multilineTextAlignment(.center)
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
+            .frame(maxWidth: .infinity, minHeight: 52)
+            .foregroundStyle(prominent ? AquaTheme.onAccent : AquaTheme.accent)
+            .background(prominent ? AquaTheme.accent : AquaTheme.tint, in: shape)
+            .contentShape(shape)
+            .opacity(enabled ? (configuration.isPressed ? 0.78 : 1) : 0.5)
     }
 }
 
@@ -84,6 +102,7 @@ struct EditorShell<Content: View>: View {
         NavigationStack {
             Form(content: content)
                 .scrollContentBackground(.hidden).background(AquaTheme.background).tint(AquaTheme.accent)
+                .toolbarBackground(AquaTheme.background, for: .navigationBar)
                 .navigationTitle(title).navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .cancellationAction) { Button("Cancelar") { dismiss() } }

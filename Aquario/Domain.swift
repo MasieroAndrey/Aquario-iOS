@@ -108,13 +108,16 @@ enum TaskKind: String, Codable, CaseIterable {
     case test = "Teste da água", feed = "Alimentação", change = "Troca de água", trim = "Poda", clean = "Limpeza", dose = "Dosagem", other = "Outra"
 }
 enum RepeatRule: String, Codable, CaseIterable {
-    case once = "Uma vez", daily = "Diariamente", weekly = "Semanalmente", monthly = "Mensalmente"
+    case once = "Uma vez", daily = "Diariamente", weekly = "Semanalmente", biweekly = "A cada 2 semanas", triweekly = "A cada 3 semanas", fourWeeks = "A cada 4 semanas", monthly = "Mensalmente"
     func next(after date: Date) -> Date? {
         let calendar = Calendar.current
         switch self {
         case .once: return nil
         case .daily: return calendar.date(byAdding: .day, value: 1, to: date)
         case .weekly: return calendar.date(byAdding: .day, value: 7, to: date)
+        case .biweekly: return calendar.date(byAdding: .day, value: 14, to: date)
+        case .triweekly: return calendar.date(byAdding: .day, value: 21, to: date)
+        case .fourWeeks: return calendar.date(byAdding: .day, value: 28, to: date)
         case .monthly: return calendar.date(byAdding: .month, value: 1, to: date)
         }
     }
@@ -130,23 +133,45 @@ struct RoutineTask: Codable, Identifiable {
     var draft = false
     var finished = false
     var notes = ""
+    var testParameters: [Parameter]?
     func occurrence(on date: Date) -> Date? {
         guard !draft, !finished, let interval = Calendar.current.dateInterval(of: .day, for: date) else { return nil }
-        var occurrence = anchor ?? due
+        if interval.contains(due), due < interval.end { return due }
+        guard due < interval.start else { return nil }
+        var occurrence = due
+        var next = nextDue
         for _ in 0..<3660 {
             if occurrence >= interval.end { return nil }
             if occurrence >= interval.start { return occurrence }
-            guard let next = rule.next(after: occurrence), next > occurrence else { return nil }
-            occurrence = next
+            guard let following = next, following > occurrence else { return nil }
+            occurrence = following
+            next = rule.next(after: occurrence)
         }
         return nil
     }
 
+    var nextDue: Date? {
+        var next = rule.next(after: anchor ?? due)
+        guard anchor != nil else { return next }
+        let calendar = Calendar.current
+        // Keep the original cadence and merge occurrences covered by the postponement.
+        while let date = next, calendar.compare(date, to: due, toGranularity: .day) != .orderedDescending {
+            next = rule.next(after: date)
+        }
+        return next
+    }
+
     mutating func advance() {
-        if let next = rule.next(after: anchor ?? due) { due = next; anchor = nil }
+        if let next = nextDue { due = next; anchor = nil }
         else { finished = true }
     }
 }
+struct TaskSelection: Identifiable {
+    let tankID: UUID
+    let task: RoutineTask
+    var id: UUID { task.id }
+}
+
 struct TaskLog: Codable, Identifiable {
     var id = UUID()
     var title: String
@@ -159,6 +184,7 @@ struct TaskLog: Codable, Identifiable {
     var taskID: UUID?
     var scheduledFor: Date?
     var originalDue: Date?
+    var scheduledDate: Date? { scheduledFor ?? originalDue }
 }
 struct Tank: Codable, Identifiable {
     var id = UUID()
@@ -194,28 +220,56 @@ struct Tank: Codable, Identifiable {
         var due: Date?
         var result: Bool?
     }
+    func latestTest(for parameter: Parameter) -> WaterTest? {
+        tests.lazy.filter { $0.readings[parameter] != nil }.max { $0.date < $1.date }
+    }
+
     var checks: [Check] {
         parameters.compactMap { parameter in
             guard let goal = goals[phase]?[parameter] else { return nil }
-            let latest = tests.filter { $0.readings[parameter] != nil }.max { $0.date < $1.date }
+            let latest = latestTest(for: parameter)
             let due = latest.flatMap { Calendar.current.date(byAdding: .day, value: goal.days, to: $0.date) }
             return Check(id: parameter, test: latest, due: due, result: latest?.readings[parameter].flatMap(goal.matches))
         }
     }
-    var status: (String, String) {
-        let entries = checks
-        if let entry = entries.first(where: { $0.result == false }) { return ("Fora da meta", entry.id.rawValue) }
-        if let entry = entries.filter({ ($0.due ?? .distantFuture) <= Date() }).min(by: { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }) {
-            return ("Medição vencida", entry.id.rawValue)
+    enum WaterStatus {
+        case outside(Parameter), overdue(Parameter), missing(Parameter), unconfigured, healthy
+
+        var title: String {
+            switch self {
+            case .outside: "Fora da meta"
+            case .overdue: "Medição vencida"
+            case .missing: "Dados insuficientes"
+            case .unconfigured: "Metas a configurar"
+            case .healthy: "Dentro das metas"
+            }
         }
-        if let entry = entries.first(where: { $0.result == nil }) { return ("Dados insuficientes", entry.id.rawValue) }
-        if entries.isEmpty { return ("Dados insuficientes", "Configure as metas da água") }
-        return ("Dentro das metas", "Leituras em dia")
+
+        var detail: String {
+            switch self {
+            case .outside(let parameter), .overdue(let parameter), .missing(let parameter): parameter.rawValue
+            case .unconfigured: "Defina as metas para acompanhar as leituras."
+            case .healthy: "Leituras em dia"
+            }
+        }
     }
-    var nextMeasurement: String {
-        if let missing = checks.first(where: { $0.test == nil }) { return "\(missing.id.rawValue) · sem leitura" }
-        guard let check = checks.filter({ $0.due != nil }).min(by: { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }),
-              let due = check.due else { return "Configure os intervalos em Água" }
+
+    var waterStatus: WaterStatus {
+        let entries = checks
+        if let entry = entries.first(where: { $0.result == false }) { return .outside(entry.id) }
+        let now = Date()
+        if let entry = entries.filter({ ($0.due ?? .distantFuture) <= now }).min(by: { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }) {
+            return .overdue(entry.id)
+        }
+        if let entry = entries.first(where: { $0.result == nil }) { return .missing(entry.id) }
+        return entries.isEmpty ? .unconfigured : .healthy
+    }
+
+    var nextMeasurement: String? {
+        let entries = checks
+        if let missing = entries.first(where: { $0.test == nil }) { return "\(missing.id.rawValue) · sem leitura" }
+        guard let check = entries.filter({ $0.due != nil }).min(by: { ($0.due ?? .distantFuture) < ($1.due ?? .distantFuture) }),
+              let due = check.due else { return nil }
         return "\(check.id.rawValue) · \(shortDate(due))"
     }
 
@@ -314,12 +368,14 @@ struct Backup: Codable {
     }
 }
 enum AppError: LocalizedError {
-    case invalidBackup, missingTank, invalidPhoto
+    case invalidBackup, missingTank, invalidPhoto, taskChanged, invalidTaskTest
     var errorDescription: String? {
         switch self {
         case .invalidBackup: return "O arquivo não é um backup válido do Aquario."
         case .missingTank: return "Este aquário não está mais disponível."
         case .invalidPhoto: return "Não foi possível carregar a foto."
+        case .taskChanged: return "A tarefa mudou. Abra a agenda para conferir a programação atual."
+        case .invalidTaskTest: return "Registre todos os resultados programados para concluir este teste."
         }
     }
 }
@@ -357,13 +413,31 @@ func dayKey(_ date: Date) -> String {
 }
 
 extension Tank {
-    func progress(on date: Date) -> (completed: Int, total: Int) {
-        let calendar = Calendar.current
-        let recorded = logs.filter { log in
-            guard let original = log.originalDue ?? log.scheduledFor else { return false }
-            return calendar.isDate(original, inSameDayAs: date)
+    func logs(on date: Date) -> [TaskLog] {
+        logs.filter { log in
+            log.scheduledDate.map { Calendar.current.isDate($0, inSameDayAs: date) } == true
         }
+    }
+
+    func progress(on date: Date) -> (completed: Int, total: Int) {
+        let recorded = logs(on: date)
         let pending = tasks.filter { $0.occurrence(on: date) != nil }
         return (recorded.filter { !$0.skipped }.count, recorded.count + pending.count)
+    }
+
+    func taskBeforeCompletion(_ log: TaskLog) -> RoutineTask? {
+        guard let taskID = log.taskID, let scheduled = log.scheduledFor,
+              let current = tasks.first(where: { $0.id == taskID }), !current.draft,
+              logs.last(where: { $0.taskID == taskID })?.id == log.id else { return nil }
+        var previous = current
+        previous.due = scheduled
+        previous.anchor = log.originalDue == scheduled ? nil : log.originalDue
+        previous.finished = false
+        var advanced = previous
+        advanced.advance()
+        let legacyDue = previous.rule.next(after: previous.anchor ?? previous.due)
+        let matches = current.due == advanced.due && current.anchor == advanced.anchor && current.finished == advanced.finished
+        let matchesLegacy = current.anchor == nil && !current.finished && legacyDue == current.due
+        return matches || matchesLegacy ? previous : nil
     }
 }
