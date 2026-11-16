@@ -7,19 +7,48 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		B00000000000000000000000 /* Domain.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000000 /* Domain.swift */; };
-		B00000000000000000000001 /* AquarioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000001 /* AquarioApp.swift */; };
-		B00000000000000000000002 /* Water.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000002 /* Water.swift */; };
-		B00000000000000000000003 /* Routine.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000003 /* Routine.swift */; };
-		B00000000000000000000004 /* Profile.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000004 /* Profile.swift */; };
-		B00000000000000000000005 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000005 /* Components.swift */; };
-		B00000000000000000000006 /* TankStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000006 /* TankStore.swift */; };
-		B00000000000000000000007 /* Design.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000007 /* Design.swift */; };
-		B00000000000000000000008 /* Diary.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000008 /* Diary.swift */; };
-		B00000000000000000000009 /* Previews.swift in Sources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000009 /* Previews.swift */; };
+		F8B40BFF1B4A416D9E51DB23 /* WaterSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = E2AAF7EDF7324B2DAAC831FD /* WaterSnapshot.swift */; };
+		0A0C6ADFAA2B55B0BD770270 /* WaterTestEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3B7801B71B7F508CA3209C64 /* WaterTestEditor.swift */; };
+		0EBA2C0BF69C55F8BE8AC5AE /* Layout.swift in Sources */ = {isa = PBXBuildFile; fileRef = CA62381FAC49544CB744CAE3 /* Layout.swift */; };
+		0EDE62DCCFCE5F878AC007AA /* Previews.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5C46B9D830E5ECD89742572 /* Previews.swift */; };
+		3057CFC0434D41DDA5A08820 /* DemoAquariums.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90CC7291D47F427EA7AB5909 /* DemoAquariums.swift */; };
+		12A90C06AD315C98B5BF74C1 /* BackupSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2372214ECBF5D1493FE2448 /* BackupSettings.swift */; };
+		1AA74821A1DB5B96B629E6B1 /* WaterCharts.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CDDAFDD9594511183870876 /* WaterCharts.swift */; };
+		2741CFE7B0B951EE8FC0812A /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 060591E4D47A5697BD49F716 /* Components.swift */; };
+		277BD0F8326256CABF10866F /* WaterGoals.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB896BB9E1615C81ABFC64F2 /* WaterGoals.swift */; };
+		27B2FB90B4F05BA5A7A76541 /* TankStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 287801AB38125345871BE4DD /* TankStore.swift */; };
+		2867AEB22E6F5F34BBA98C0D /* TodayScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = 062605AAB1CE56548EC2995F /* TodayScreen.swift */; };
+		29D235B73E845A4EA80DAEAA /* TaskEditors.swift in Sources */ = {isa = PBXBuildFile; fileRef = 462A0E0DEA8E571E9CA9C571 /* TaskEditors.swift */; };
+		2E9A529BBF8D51CFA7AB7E08 /* CareScheduleScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = C30B3DB1E2DC5C0E90C1046B /* CareScheduleScreen.swift */; };
+		46EFDB1B81045918BC64B834 /* Fauna.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A55B820E1975183A7222C23 /* Fauna.swift */; };
+		547C268930DD593DA24B90AC /* Tank.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6C9666C2B845321AD95E797 /* Tank.swift */; };
+		556ABE7AAE61519FB18F5E1C /* RoutineTask.swift in Sources */ = {isa = PBXBuildFile; fileRef = B58C2EABF3295CACBF99903B /* RoutineTask.swift */; };
+		55E69987764553C6844AA398 /* AquariumCover.swift in Sources */ = {isa = PBXBuildFile; fileRef = FF16FC341B9555078992AF97 /* AquariumCover.swift */; };
+		5B1E4DE500185DB9BED8F635 /* TankEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3E982912D4DD5957806D37A3 /* TankEditor.swift */; };
+		5F4385A61D815C6DAAA2DFE9 /* LivestockAndInventory.swift in Sources */ = {isa = PBXBuildFile; fileRef = E3DB246022F45353AFA00782 /* LivestockAndInventory.swift */; };
+		609FF6C3E59250A084947877 /* AquarioApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 824FDD45110F5837BAE6F468 /* AquarioApp.swift */; };
+		68ABC78C882C5E8ABC024F6B /* AquariumList.swift in Sources */ = {isa = PBXBuildFile; fileRef = B6AA7BBE4E215559BA5D7A86 /* AquariumList.swift */; };
+		6A93472735A908293D643A11 /* FishPlanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72DF5582A6DC4174BD44E035 /* FishPlanner.swift */; };
+		6F287A9539915706AF3A2088 /* TaskRows.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89FB9C74EBFA5A44B89DB612 /* TaskRows.swift */; };
+		860E0A6C38F8535CA1FEEE1F /* DiaryEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9EA62D47A395DF7AB801566 /* DiaryEntry.swift */; };
+		861BD76FD2A85CB78202E5E6 /* TankDestination.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F462B66203D5F00B4013D44 /* TankDestination.swift */; };
+		890CDD1DFBC95635A27C3DD8 /* TankTemplate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6445CAA0317C539A91C922E4 /* TankTemplate.swift */; };
+		8FEFD398C6215EEB98C80886 /* WaterReadings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 44BDB84E069452198B11C6CB /* WaterReadings.swift */; };
+		99066EEBB4B45CF8A1F98272 /* AquaTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = A7B65BE16A53575BBB7CB43A /* AquaTheme.swift */; };
+		9C1F09691FB85A2DAAD45A26 /* DailyChecklist.swift in Sources */ = {isa = PBXBuildFile; fileRef = 674CA22E350853268B69A37B /* DailyChecklist.swift */; };
+		9E11B5B3F5615A38A20D08B4 /* Backup.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0C1241C6A5251D68F109BC4 /* Backup.swift */; };
+		A0E4A08C2EF25BB1B1F1A710 /* WaterDashboard.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB6D0B4C6F53583F989EEBD5 /* WaterDashboard.swift */; };
+		A9C0D12AC4FD5980BB99ED9E /* WeekSelector.swift in Sources */ = {isa = PBXBuildFile; fileRef = F741B6B35D8A5F98A4E0776F /* WeekSelector.swift */; };
 		B00000000000000000000020 /* preview-planted.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000020 /* preview-planted.jpg */; };
 		B00000000000000000000021 /* preview-reef.jpg in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000021 /* preview-reef.jpg */; };
+		B00000000000000000000023 /* Peixes in Resources */ = {isa = PBXBuildFile; fileRef = A00000000000000000000023 /* Peixes */; };
+		C5E9C6AB14D752A08CCF60CE /* PhotoField.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0AEF0DC3F9153CF94353982 /* PhotoField.swift */; };
+		CB43B19B93325F61B2BAF8AA /* ReminderScheduler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D58F15494F053F5B577F36A /* ReminderScheduler.swift */; };
 		D00000000000000000000001 /* AquarioUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D00000000000000000000000 /* AquarioUITests.swift */; };
+		D0A95F32EB125EF880281E7E /* ProfileScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = CEFCBC1562D352FCB0558FB6 /* ProfileScreen.swift */; };
+		E535FB008729544AA8B88073 /* Inventory.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6F8EA867846594694597A7F /* Inventory.swift */; };
+		E858EB03014A5CBCBC554564 /* StoredTank.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7ACD5D6A9232574F94045E45 /* StoredTank.swift */; };
+		EC45B8018FF05B868B698E67 /* Formatting.swift in Sources */ = {isa = PBXBuildFile; fileRef = B031B5EBEA9A588987F62283 /* Formatting.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -33,28 +62,105 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
-		A00000000000000000000000 /* Domain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Domain.swift; sourceTree = "<group>"; };
-		A00000000000000000000001 /* AquarioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquarioApp.swift; sourceTree = "<group>"; };
-		A00000000000000000000002 /* Water.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Water.swift; sourceTree = "<group>"; };
-		A00000000000000000000003 /* Routine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Routine.swift; sourceTree = "<group>"; };
-		A00000000000000000000004 /* Profile.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Profile.swift; sourceTree = "<group>"; };
-		A00000000000000000000005 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
-		A00000000000000000000006 /* TankStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TankStore.swift; sourceTree = "<group>"; };
-		A00000000000000000000007 /* Design.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Design.swift; sourceTree = "<group>"; };
-		A00000000000000000000008 /* Diary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Diary.swift; sourceTree = "<group>"; };
-		A00000000000000000000009 /* Previews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Previews.swift; sourceTree = "<group>"; };
+		E2AAF7EDF7324B2DAAC831FD /* WaterSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterSnapshot.swift; sourceTree = "<group>"; };
+		060591E4D47A5697BD49F716 /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		062605AAB1CE56548EC2995F /* TodayScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayScreen.swift; sourceTree = "<group>"; };
+		0A55B820E1975183A7222C23 /* Fauna.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fauna.swift; sourceTree = "<group>"; };
+		1D58F15494F053F5B577F36A /* ReminderScheduler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReminderScheduler.swift; sourceTree = "<group>"; };
+		287801AB38125345871BE4DD /* TankStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TankStore.swift; sourceTree = "<group>"; };
+		3B7801B71B7F508CA3209C64 /* WaterTestEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterTestEditor.swift; sourceTree = "<group>"; };
+		3E982912D4DD5957806D37A3 /* TankEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TankEditor.swift; sourceTree = "<group>"; };
+		44BDB84E069452198B11C6CB /* WaterReadings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterReadings.swift; sourceTree = "<group>"; };
+		462A0E0DEA8E571E9CA9C571 /* TaskEditors.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskEditors.swift; sourceTree = "<group>"; };
+		5F462B66203D5F00B4013D44 /* TankDestination.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TankDestination.swift; sourceTree = "<group>"; };
+		6445CAA0317C539A91C922E4 /* TankTemplate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TankTemplate.swift; sourceTree = "<group>"; };
+		674CA22E350853268B69A37B /* DailyChecklist.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DailyChecklist.swift; sourceTree = "<group>"; };
+		72DF5582A6DC4174BD44E035 /* FishPlanner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FishPlanner.swift; sourceTree = "<group>"; };
+		7ACD5D6A9232574F94045E45 /* StoredTank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoredTank.swift; sourceTree = "<group>"; };
+		824FDD45110F5837BAE6F468 /* AquarioApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquarioApp.swift; sourceTree = "<group>"; };
+		89FB9C74EBFA5A44B89DB612 /* TaskRows.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TaskRows.swift; sourceTree = "<group>"; };
+		8CDDAFDD9594511183870876 /* WaterCharts.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterCharts.swift; sourceTree = "<group>"; };
 		A00000000000000000000020 /* preview-planted.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "preview-planted.jpg"; sourceTree = "<group>"; };
 		A00000000000000000000021 /* preview-reef.jpg */ = {isa = PBXFileReference; lastKnownFileType = image.jpeg; path = "preview-reef.jpg"; sourceTree = "<group>"; };
+		A00000000000000000000023 /* Peixes */ = {isa = PBXFileReference; lastKnownFileType = folder; path = Peixes; sourceTree = "<group>"; };
+		A7B65BE16A53575BBB7CB43A /* AquaTheme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquaTheme.swift; sourceTree = "<group>"; };
+		B031B5EBEA9A588987F62283 /* Formatting.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Formatting.swift; sourceTree = "<group>"; };
+		B58C2EABF3295CACBF99903B /* RoutineTask.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RoutineTask.swift; sourceTree = "<group>"; };
+		B6AA7BBE4E215559BA5D7A86 /* AquariumList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquariumList.swift; sourceTree = "<group>"; };
 		C00000000000000000000003 /* Aquario.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; path = Aquario.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C0AEF0DC3F9153CF94353982 /* PhotoField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PhotoField.swift; sourceTree = "<group>"; };
+		C0C1241C6A5251D68F109BC4 /* Backup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Backup.swift; sourceTree = "<group>"; };
+		C30B3DB1E2DC5C0E90C1046B /* CareScheduleScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CareScheduleScreen.swift; sourceTree = "<group>"; };
+		C6F8EA867846594694597A7F /* Inventory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Inventory.swift; sourceTree = "<group>"; };
+		CA62381FAC49544CB744CAE3 /* Layout.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Layout.swift; sourceTree = "<group>"; };
+		CB896BB9E1615C81ABFC64F2 /* WaterGoals.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterGoals.swift; sourceTree = "<group>"; };
+		CEFCBC1562D352FCB0558FB6 /* ProfileScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProfileScreen.swift; sourceTree = "<group>"; };
 		D00000000000000000000000 /* AquarioUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquarioUITests.swift; sourceTree = "<group>"; };
 		D00000000000000000000002 /* AquarioUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; path = AquarioUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		D2372214ECBF5D1493FE2448 /* BackupSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BackupSettings.swift; sourceTree = "<group>"; };
+		D9EA62D47A395DF7AB801566 /* DiaryEntry.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiaryEntry.swift; sourceTree = "<group>"; };
+		E3DB246022F45353AFA00782 /* LivestockAndInventory.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LivestockAndInventory.swift; sourceTree = "<group>"; };
+		E5C46B9D830E5ECD89742572 /* Previews.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Previews.swift; sourceTree = "<group>"; };
+		90CC7291D47F427EA7AB5909 /* DemoAquariums.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoAquariums.swift; sourceTree = "<group>"; };
+		E6C9666C2B845321AD95E797 /* Tank.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Tank.swift; sourceTree = "<group>"; };
+		EB6D0B4C6F53583F989EEBD5 /* WaterDashboard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WaterDashboard.swift; sourceTree = "<group>"; };
+		F741B6B35D8A5F98A4E0776F /* WeekSelector.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeekSelector.swift; sourceTree = "<group>"; };
+		FF16FC341B9555078992AF97 /* AquariumCover.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AquariumCover.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
+		1091D3FAC73355148ACC6B2A /* Domain */ = {
+			isa = PBXGroup;
+			children = (
+				D9EA62D47A395DF7AB801566 /* DiaryEntry.swift */,
+				B031B5EBEA9A588987F62283 /* Formatting.swift */,
+				E3DB246022F45353AFA00782 /* LivestockAndInventory.swift */,
+				B58C2EABF3295CACBF99903B /* RoutineTask.swift */,
+				E6C9666C2B845321AD95E797 /* Tank.swift */,
+				6445CAA0317C539A91C922E4 /* TankTemplate.swift */,
+				44BDB84E069452198B11C6CB /* WaterReadings.swift */,
+			);
+			path = Domain;
+			sourceTree = "<group>";
+		};
+		3FDF3C98E18E5A6A9EF86238 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				824FDD45110F5837BAE6F468 /* AquarioApp.swift */,
+				D2372214ECBF5D1493FE2448 /* BackupSettings.swift */,
+				E5C46B9D830E5ECD89742572 /* Previews.swift */,
+				90CC7291D47F427EA7AB5909 /* DemoAquariums.swift */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		5BCF80317A225A8AB3A3DFAC /* Persistence */ = {
+			isa = PBXGroup;
+			children = (
+				C0C1241C6A5251D68F109BC4 /* Backup.swift */,
+				1D58F15494F053F5B577F36A /* ReminderScheduler.swift */,
+				7ACD5D6A9232574F94045E45 /* StoredTank.swift */,
+				287801AB38125345871BE4DD /* TankStore.swift */,
+			);
+			path = Persistence;
+			sourceTree = "<group>";
+		};
+		5D80F1E951CD576D9802E1AD /* Water */ = {
+			isa = PBXGroup;
+			children = (
+				8CDDAFDD9594511183870876 /* WaterCharts.swift */,
+				EB6D0B4C6F53583F989EEBD5 /* WaterDashboard.swift */,
+				CB896BB9E1615C81ABFC64F2 /* WaterGoals.swift */,
+				3B7801B71B7F508CA3209C64 /* WaterTestEditor.swift */,
+			);
+			path = Water;
+			sourceTree = "<group>";
+		};
 		C00000000000000000000001 = {
 			isa = PBXGroup;
 			children = (
 				C00000000000000000000002 /* Aquario */,
+				A00000000000000000000023 /* Peixes */,
 				D00000000000000000000003 /* AquarioUITests */,
 				C00000000000000000000003 /* Aquario.app */,
 				D00000000000000000000002 /* AquarioUITests.xctest */,
@@ -64,20 +170,58 @@
 		C00000000000000000000002 /* Aquario */ = {
 			isa = PBXGroup;
 			children = (
+				3FDF3C98E18E5A6A9EF86238 /* App */,
+				CFB61514879A5A1C89E662FC /* DesignSystem */,
+				1091D3FAC73355148ACC6B2A /* Domain */,
+				C5CDA720B6565B5EA020202D /* Features */,
+				5BCF80317A225A8AB3A3DFAC /* Persistence */,
 				A00000000000000000000021 /* preview-reef.jpg */,
 				A00000000000000000000020 /* preview-planted.jpg */,
-				A00000000000000000000009 /* Previews.swift */,
-				A00000000000000000000008 /* Diary.swift */,
-				A00000000000000000000007 /* Design.swift */,
-				A00000000000000000000006 /* TankStore.swift */,
-				A00000000000000000000005 /* Components.swift */,
-				A00000000000000000000000 /* Domain.swift */,
-				A00000000000000000000001 /* AquarioApp.swift */,
-				A00000000000000000000002 /* Water.swift */,
-				A00000000000000000000003 /* Routine.swift */,
-				A00000000000000000000004 /* Profile.swift */,
 			);
 			path = Aquario;
+			sourceTree = "<group>";
+		};
+		C5CDA720B6565B5EA020202D /* Features */ = {
+			isa = PBXGroup;
+			children = (
+				F20F1EB42C7E5AF1AC7B9EF8 /* Aquariums */,
+				DE3766E96E9759AB95E358E9 /* Profile */,
+				C8DD0CF42D705EFDA8F2C644 /* Routine */,
+				C75C7D85A5B654528640F658 /* Today */,
+				5D80F1E951CD576D9802E1AD /* Water */,
+			);
+			path = Features;
+			sourceTree = "<group>";
+		};
+		C75C7D85A5B654528640F658 /* Today */ = {
+			isa = PBXGroup;
+			children = (
+				674CA22E350853268B69A37B /* DailyChecklist.swift */,
+				062605AAB1CE56548EC2995F /* TodayScreen.swift */,
+				E2AAF7EDF7324B2DAAC831FD /* WaterSnapshot.swift */,
+			);
+			path = Today;
+			sourceTree = "<group>";
+		};
+		C8DD0CF42D705EFDA8F2C644 /* Routine */ = {
+			isa = PBXGroup;
+			children = (
+				462A0E0DEA8E571E9CA9C571 /* TaskEditors.swift */,
+				89FB9C74EBFA5A44B89DB612 /* TaskRows.swift */,
+			);
+			path = Routine;
+			sourceTree = "<group>";
+		};
+		CFB61514879A5A1C89E662FC /* DesignSystem */ = {
+			isa = PBXGroup;
+			children = (
+				A7B65BE16A53575BBB7CB43A /* AquaTheme.swift */,
+				060591E4D47A5697BD49F716 /* Components.swift */,
+				CA62381FAC49544CB744CAE3 /* Layout.swift */,
+				C0AEF0DC3F9153CF94353982 /* PhotoField.swift */,
+				F741B6B35D8A5F98A4E0776F /* WeekSelector.swift */,
+			);
+			path = DesignSystem;
 			sourceTree = "<group>";
 		};
 		D00000000000000000000003 /* AquarioUITests */ = {
@@ -86,6 +230,29 @@
 				D00000000000000000000000 /* AquarioUITests.swift */,
 			);
 			path = AquarioUITests;
+			sourceTree = "<group>";
+		};
+		DE3766E96E9759AB95E358E9 /* Profile */ = {
+			isa = PBXGroup;
+			children = (
+				0A55B820E1975183A7222C23 /* Fauna.swift */,
+				72DF5582A6DC4174BD44E035 /* FishPlanner.swift */,
+				C30B3DB1E2DC5C0E90C1046B /* CareScheduleScreen.swift */,
+				C6F8EA867846594694597A7F /* Inventory.swift */,
+				CEFCBC1562D352FCB0558FB6 /* ProfileScreen.swift */,
+			);
+			path = Profile;
+			sourceTree = "<group>";
+		};
+		F20F1EB42C7E5AF1AC7B9EF8 /* Aquariums */ = {
+			isa = PBXGroup;
+			children = (
+				FF16FC341B9555078992AF97 /* AquariumCover.swift */,
+				B6AA7BBE4E215559BA5D7A86 /* AquariumList.swift */,
+				5F462B66203D5F00B4013D44 /* TankDestination.swift */,
+				3E982912D4DD5957806D37A3 /* TankEditor.swift */,
+			);
+			path = Aquariums;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -153,6 +320,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B00000000000000000000023 /* Peixes in Resources */,
 				B00000000000000000000020 /* preview-planted.jpg in Resources */,
 				B00000000000000000000021 /* preview-reef.jpg in Resources */,
 			);
@@ -165,16 +333,44 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				B00000000000000000000009 /* Previews.swift in Sources */,
-				B00000000000000000000008 /* Diary.swift in Sources */,
-				B00000000000000000000007 /* Design.swift in Sources */,
-				B00000000000000000000006 /* TankStore.swift in Sources */,
-				B00000000000000000000005 /* Components.swift in Sources */,
-				B00000000000000000000000 /* Domain.swift in Sources */,
-				B00000000000000000000001 /* AquarioApp.swift in Sources */,
-				B00000000000000000000002 /* Water.swift in Sources */,
-				B00000000000000000000003 /* Routine.swift in Sources */,
-				B00000000000000000000004 /* Profile.swift in Sources */,
+				609FF6C3E59250A084947877 /* AquarioApp.swift in Sources */,
+				12A90C06AD315C98B5BF74C1 /* BackupSettings.swift in Sources */,
+				0EDE62DCCFCE5F878AC007AA /* Previews.swift in Sources */,
+				3057CFC0434D41DDA5A08820 /* DemoAquariums.swift in Sources */,
+				99066EEBB4B45CF8A1F98272 /* AquaTheme.swift in Sources */,
+				2741CFE7B0B951EE8FC0812A /* Components.swift in Sources */,
+				0EBA2C0BF69C55F8BE8AC5AE /* Layout.swift in Sources */,
+				C5E9C6AB14D752A08CCF60CE /* PhotoField.swift in Sources */,
+				A9C0D12AC4FD5980BB99ED9E /* WeekSelector.swift in Sources */,
+				860E0A6C38F8535CA1FEEE1F /* DiaryEntry.swift in Sources */,
+				EC45B8018FF05B868B698E67 /* Formatting.swift in Sources */,
+				5F4385A61D815C6DAAA2DFE9 /* LivestockAndInventory.swift in Sources */,
+				556ABE7AAE61519FB18F5E1C /* RoutineTask.swift in Sources */,
+				547C268930DD593DA24B90AC /* Tank.swift in Sources */,
+				890CDD1DFBC95635A27C3DD8 /* TankTemplate.swift in Sources */,
+				8FEFD398C6215EEB98C80886 /* WaterReadings.swift in Sources */,
+				55E69987764553C6844AA398 /* AquariumCover.swift in Sources */,
+				68ABC78C882C5E8ABC024F6B /* AquariumList.swift in Sources */,
+				861BD76FD2A85CB78202E5E6 /* TankDestination.swift in Sources */,
+				5B1E4DE500185DB9BED8F635 /* TankEditor.swift in Sources */,
+				46EFDB1B81045918BC64B834 /* Fauna.swift in Sources */,
+				6A93472735A908293D643A11 /* FishPlanner.swift in Sources */,
+				2E9A529BBF8D51CFA7AB7E08 /* CareScheduleScreen.swift in Sources */,
+				E535FB008729544AA8B88073 /* Inventory.swift in Sources */,
+				D0A95F32EB125EF880281E7E /* ProfileScreen.swift in Sources */,
+				29D235B73E845A4EA80DAEAA /* TaskEditors.swift in Sources */,
+				6F287A9539915706AF3A2088 /* TaskRows.swift in Sources */,
+				9C1F09691FB85A2DAAD45A26 /* DailyChecklist.swift in Sources */,
+				2867AEB22E6F5F34BBA98C0D /* TodayScreen.swift in Sources */,
+				F8B40BFF1B4A416D9E51DB23 /* WaterSnapshot.swift in Sources */,
+				1AA74821A1DB5B96B629E6B1 /* WaterCharts.swift in Sources */,
+				A0E4A08C2EF25BB1B1F1A710 /* WaterDashboard.swift in Sources */,
+				277BD0F8326256CABF10866F /* WaterGoals.swift in Sources */,
+				0A0C6ADFAA2B55B0BD770270 /* WaterTestEditor.swift in Sources */,
+				9E11B5B3F5615A38A20D08B4 /* Backup.swift in Sources */,
+				CB43B19B93325F61B2BAF8AA /* ReminderScheduler.swift in Sources */,
+				E858EB03014A5CBCBC554564 /* StoredTank.swift in Sources */,
+				27B2FB90B4F05BA5A7A76541 /* TankStore.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

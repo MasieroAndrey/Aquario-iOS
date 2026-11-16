@@ -1,9 +1,10 @@
 import SwiftUI
+
 import SwiftData
 
 #if DEBUG
 enum PreviewScenario: String {
-    case overview, empty, setup, cycling, healthy, attention, water, agenda, profile, components
+    case overview, empty, setup, cycling, healthy, attention, water, profile, components
 }
 
 @MainActor enum PreviewFixtures {
@@ -28,7 +29,6 @@ enum PreviewScenario: String {
                                                      .nitrite: Reading(kind: .undetected),
                                                      .nitrate: Reading(kind: .number, value: 12 + Double(day))]))
         }
-        planted.diary = [DiaryEntry(day: dayKey(Date()), notes: "Novas folhas nas anúbias. Os rodóstomos estão explorando a área aberta.", photo: planted.coverPhoto)]
         var reef = Tank(name: "Recife da sala", kind: .reef, gross: 120, phase: .active)
         reef.coverPhoto = Bundle.main.url(forResource: "preview-reef", withExtension: "jpg").flatMap { try? Data(contentsOf: $0) }
         reef.goals[.active] = [.ph: Goal(minimum: 8, maximum: 8.4, days: 7), .salinity: Goal(minimum: 34, maximum: 36, days: 7)]
@@ -40,6 +40,14 @@ enum PreviewScenario: String {
 
 struct PreviewHost: View {
     let scenario: PreviewScenario
+    private var initialTab: TankTab {
+        switch scenario {
+        case .profile: .profile
+        default: .today
+        }
+    }
+
+    @State private var selectedTankID: UUID?
     private let result: Result<TankStore, Error>
     init(_ scenario: PreviewScenario = .overview) {
         self.scenario = scenario
@@ -48,7 +56,11 @@ struct PreviewHost: View {
             if scenario != .empty {
                 for var tank in PreviewFixtures.tanks() {
                     if scenario == .setup { tank.phase = .setup; tank.tests = [] }
-                    if scenario == .cycling { tank.phase = .cycling; tank.cycle = .monitor }
+                    if scenario == .cycling {
+                        tank.phase = .cycling
+                        tank.cycle = .monitor
+                        tank.tests = []
+                    }
                     try store.save(tank)
                 }
             }
@@ -63,20 +75,22 @@ struct PreviewHost: View {
             Group {
                 if scenario == .overview || scenario == .empty { AquariumList() }
                 else if let tank = (scenario == .attention ? store.tanks.last : store.tanks.first) {
-                    NavigationStack {
-                        switch scenario {
-                        case .water: WaterScreen(tank: tank)
-                        case .agenda: RoutineScreen(tank: tank)
-                        case .profile: ProfileScreen(tank: tank)
-                        case .components:
-                            AquaPage {
-                                TankCard(tank: tank)
-                                WaterStatusCard(tank: tank)
-                                ParameterGrid(tank: tank, limit: 2)
-                                DailyProgressCard(completed: 3, total: 5)
-                                DiaryCard(tank: tank)
+                    if scenario == .water {
+                        ParameterDetail(tank: tank, parameter: .ph, day: .now)
+                    } else {
+                        NavigationStack {
+                            switch scenario {
+                            case .components:
+                                AquaPage {
+                                    TankCard(tank: tank)
+                                    WaterStatusCard(tank: tank)
+                                    ParameterTile(tank: tank, parameter: .temperature)
+                                    DailyProgressCard(completed: 3, total: 5)
+                                }
+                            default:
+                                TankDestination(id: selectedTankID ?? tank.id, switchTank: { selectedTankID = $0 }, initialTab: initialTab)
+                                    .id(selectedTankID ?? tank.id)
                             }
-                        default: TankDestination(id: tank.id)
                         }
                     }
                 }
@@ -94,7 +108,6 @@ struct PreviewHost: View {
 #Preview("Hoje · em dia") { PreviewHost(.healthy) }
 #Preview("Hoje · atenção") { PreviewHost(.attention).preferredColorScheme(.dark) }
 #Preview("Água") { PreviewHost(.water) }
-#Preview("Agenda") { PreviewHost(.agenda).preferredColorScheme(.dark) }
 #Preview("Ficha") { PreviewHost(.profile) }
 #Preview("Componentes") { PreviewHost(.components) }
 #Preview("Texto ampliado") { PreviewHost(.water).environment(\.dynamicTypeSize, .accessibility2) }

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "species": [
+    {
+      "id": "pterophyllum-scalare",
+      "fishBaseId": 4717,
+      "name": "Acará-bandeira",
+      "scientific": "Pterophyllum scalare",
+      "authority": "(Schultze, 1823)",
+      "family": "Cichlidae",
+      "aliases": ["Acarás-bandeira", "escalar", "bandeira", "freshwater angelfish"],
+      "summary": "O acará-bandeira é um ciclídeo amazônico de corpo fino e alto. No padrão selvagem, as listras escuras ajudam o peixe a se confundir com raízes e galhos nas áreas alagadas onde vive. As nadadeiras dorsal e anal alongadas fazem o adulto ocupar mais espaço na vertical, por isso a altura do aquário importa. Variedades como koi, mármore e véu são comuns na aquariofilia.",
+      "environmentalWater": {
+        "temperature": { "min": 24, "max": 30 },
+        "ph": { "min": 6.0, "max": 8.0 },
+        "gh": { "min": 5, "max": 13 },
+        "source": {
+          "name": "FishBase",
+          "url": "https://www.fishbase.se/summary/Pterophyllum-scalare.html"
+        }
+      },
+      "maintenanceWater": {
+        "temperature": { "min": 24, "max": 30 },
+        "ph": { "min": 6.0, "max": 7.4 },
+        "gh": { "min": 0, "max": 15 },
+        "source": {
+          "name": "Seriously Fish",
+          "url": "https://www.seriouslyfish.com/species/pterophyllum-scalare"
+        }
+      },
+      "adultSize": {
+        "standardLengthCm": 15,
+        "heightWithFinsCm": { "min": 20, "max": 25 },
+        "source": {
+          "name": "Aquarist Atlas",
+          "url": "https://www.aquaristatlas.com/species/pterophyllum-scalare/"
+        }
+      },
+      "husbandry": {
+        "tankDimensionsCm": { "length": 100, "width": 40, "height": 50 },
+        "diet": "Onívoro. Pode aceitar ração e alimentos vivos ou congelados.",
+        "behavior": "Em geral, convive com peixes de porte semelhante, mas pode disputar espaço com outros bandeiras. Quando um casal se forma, ele pode defender a área da desova. Peixes pequenos que cabem na boca, como alguns tetras, podem virar presas.",
+        "source": {
+          "name": "Seriously Fish",
+          "url": "https://www.seriouslyfish.com/species/pterophyllum-scalare"
+        }
+      },
+      "dimorphism": {
+        "description": "Fora da desova, é difícil distinguir o macho da fêmea. O tamanho e o formato da testa se sobrepõem entre os sexos. Durante a desova, a papila genital da fêmea costuma ser larga e romba, enquanto a do macho é menor e mais pontuda.",
+        "source": {
+          "name": "Aquarist Atlas",
+          "url": "https://www.aquaristatlas.com/species/pterophyllum-scalare/"
+        }
+      },
+      "naturalHistory": {
+        "origin": "Norte da América do Sul, incluindo a bacia amazônica, o Essequibo e o Oiapoque.",
+        "habitat": "Áreas alagadas e águas de corrente lenta com vegetação ou raízes submersas.",
+        "breeding": {
+          "mode": "O casal desova em uma superfície, geralmente vertical, como uma folha larga, uma placa de ardósia ou o vidro do aquário. Os ovos ficam aderidos ao local.",
+          "parentalCare": "Os dois adultos vigiam a postura e podem proteger os alevinos após a eclosão. Em aquário, também há relatos de pais que comem os filhotes.",
+          "source": {
+            "name": "Seriously Fish",
+            "url": "https://www.seriouslyfish.com/species/pterophyllum-scalare"
+          }
+        },
+        "source": {
+          "name": "FishBase",
+          "url": "https://www.fishbase.se/summary/Pterophyllum-scalare.html"
+        }
+      },
+      "photo": {
+        "url": "https://commons.wikimedia.org/wiki/Special:FilePath/Pterophyllum_scalare.png",
+        "source": "https://commons.wikimedia.org/wiki/File:Pterophyllum_scalare.png",
+        "author": "batataxpto69",
+        "license": "CC BY-SA 2.5",
+        "licenseURL": "https://creativecommons.org/licenses/by-sa/2.5/"
+      }
+    },
+    {
+      "id": "hemigrammus-bleheri",
+      "name": "Rodóstomo",
+      "scientific": "Hemigrammus bleheri",
+      "aliases": ["Rodóstomos", "rodostomus"],
+      "illustrativeWater": {
+        "temperature": { "min": 24, "max": 28 },
+        "ph": { "min": 5.5, "max": 7.0 },
+        "kh": { "min": 1, "max": 5 }
+      }
+    },
+    {
+      "id": "mikrogeophagus-ramirezi",
+      "name": "Ramirezi",
+      "scientific": "Mikrogeophagus ramirezi",
+      "aliases": ["Ramirezis", "ram"],
+      "illustrativeWater": {
+        "temperature": { "min": 26, "max": 30 },
+        "ph": { "min": 5.0, "max": 7.0 },
+        "kh": { "min": 0, "max": 4 }
+      }
+    }
+  ]
+}
