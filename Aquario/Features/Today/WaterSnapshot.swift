@@ -25,6 +25,7 @@ struct WaterSnapshot: View {
                 Label("Nenhuma medição registrada neste dia", systemImage: "drop")
                     .font(.subheadline)
                     .foregroundStyle(AquaTheme.muted)
+                    .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(7)
                     .accessibilityIdentifier("daily-water-empty")
                 Divider()
@@ -42,32 +43,22 @@ struct WaterSnapshot: View {
     }
 
     private func row(_ metric: SnapshotReading) -> some View {
-        HStack(alignment: .top, spacing: 9) {
+        HStack(alignment: .center, spacing: 10) {
             AquaIcon(symbol: metric.parameter.symbol)
             VStack(alignment: .leading, spacing: 4) {
-                ViewThatFits(in: .horizontal) {
-                    HStack(spacing: 7) {
-                        Text(metric.parameter.rawValue).foregroundStyle(AquaTheme.muted).fixedSize()
-                        Spacer(minLength: 0)
-                        value(metric).fixedSize()
-                    }
-
-                    VStack(alignment: .leading, spacing: 3) {
-                        Text(metric.parameter.rawValue).foregroundStyle(AquaTheme.muted)
-                        value(metric)
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                }
-                .font(.subheadline)
-
+                Text(metric.parameter.rawValue).font(.subheadline).foregroundStyle(AquaTheme.ink)
                 if let target = metric.goal?.targetLabel(unit: metric.parameter.unit) {
                     Text("Meta · \(target)").font(.caption).foregroundStyle(AquaTheme.muted)
                 }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
+            value(metric)
+                .multilineTextAlignment(.trailing)
+                .layoutPriority(1)
             Image(systemName: "chevron.right")
                 .font(.caption2.weight(.semibold))
                 .foregroundStyle(AquaTheme.muted)
-                .frame(minHeight: 36)
                 .accessibilityHidden(true)
         }
         .padding(7)

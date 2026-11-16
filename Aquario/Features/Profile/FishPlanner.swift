@@ -237,7 +237,7 @@ private struct FishCatalogFilterEditor: View {
         EditorShell(title: "Filtrar peixes", valid: invalid.isEmpty, save: {
             save(FishCatalogFilters(values: values, matchesSelection: matchesSelection))
         }) {
-            AquaGroup(title: "Valores desejados") {
+            EditorGroup(title: "Valores desejados") {
                 ForEach(Parameter.fishPlanningParameters) { parameter in
                     let label = [parameter.rawValue, parameter.unit].filter { !$0.isEmpty }.joined(separator: " · ")
                     EditorField(title: label) {
@@ -253,7 +253,7 @@ private struct FishCatalogFilterEditor: View {
                     .font(.footnote).foregroundStyle(AquaTheme.muted)
             }
             if canMatchSelection {
-                AquaGroup(title: "Peixes selecionados", fill: AquaTheme.tint) {
+                EditorGroup(title: "Peixes selecionados") {
                     Toggle("Com faixas em comum com a seleção", isOn: $matchesSelection)
                 }
             }
@@ -567,7 +567,7 @@ private struct FishPlanQuantity: View {
         EditorShell(title: "Quantidade planejada", valid: amount.map { (minimum...1_000_000).contains($0) } == true, save: {
             if let amount { save(amount) }
         }) {
-            AquaGroup(title: name, fill: AquaTheme.tint) {
+            EditorGroup(title: name) {
                 EditorField(title: "Quantidade") { TextField("Quantidade", text: $quantity).keyboardType(.numberPad) }
             }
         }.onAppear { quantity = String(initial) }

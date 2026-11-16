@@ -8,7 +8,8 @@ struct ParameterChart: View {
 
     var body: some View {
         let measurement = parameter.unit.isEmpty ? parameter.rawValue : "\(parameter.rawValue) (\(parameter.unit))"
-        let values = tests.filter { $0.readings[parameter]?.value != nil }.sorted { $0.date < $1.date }
+        let values = tests.filter { $0.readings[parameter]?.numericValue != nil }.sorted { $0.date < $1.date }
+        let hasLimits = values.contains { $0.readings[parameter]?.isLimit == true }
         if values.isEmpty {
             VStack(spacing: 8) {
                 Image(systemName: "chart.xyaxis.line")
@@ -24,15 +25,15 @@ struct ParameterChart: View {
             .background(AquaTheme.tint, in: RoundedRectangle(cornerRadius: AquaTheme.controlRadius))
         } else {
             Chart(values) { test in
-                if let reading = test.readings[parameter], let value = reading.value {
-                    if reading.kind == .number {
+                if let reading = test.readings[parameter], let value = reading.numericValue {
+                    if !reading.isLimit {
                         LineMark(x: .value("Data do teste", test.date), y: .value(measurement, value))
                             .foregroundStyle(AquaTheme.accent)
                             .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                             .accessibilityHidden(true)
                     }
                     PointMark(x: .value("Data do teste", test.date), y: .value(measurement, value))
-                        .symbol(by: .value("Resultado", reading.kind.rawValue))
+                        .symbol(by: .value("Resultado", reading.isLimit ? reading.kind.rawValue : ReadingKind.number.rawValue))
                         .foregroundStyle(AquaTheme.accent)
                         .symbolSize(48)
                         .accessibilityLabel(test.date.formatted(date: .complete, time: .shortened))
@@ -53,10 +54,10 @@ struct ParameterChart: View {
             }
             .chartXScale(range: .plotDimension(startPadding: 8, endPadding: 8))
             .chartYScale(domain: .automatic(includesZero: false), range: .plotDimension(startPadding: 8, endPadding: 8))
-            .chartLegend(values.contains { $0.readings[parameter]?.kind != .number } ? .visible : .hidden)
+            .chartLegend(hasLimits ? .visible : .hidden)
             .accessibilityLabel("Evolução de \(parameter.rawValue)")
             .frame(height: height)
-            if values.contains(where: { $0.readings[parameter]?.kind != .number }) {
+            if hasLimits {
                 Text("Pontos de limite mostram o valor informado no teste.")
                     .font(.footnote).foregroundStyle(AquaTheme.muted)
             }
@@ -70,10 +71,10 @@ struct NumericSparkline: View {
     var color = AquaTheme.accent
     var highlightsLatest = false
     var body: some View {
-        let values = tests.filter { $0.readings[parameter]?.kind == .number }.sorted { $0.date < $1.date }.suffix(12)
+        let values = tests.filter { $0.readings[parameter]?.isLimit == false }.sorted { $0.date < $1.date }.suffix(12)
         if values.count > 1 {
             Chart(Array(values)) { test in
-                if let value = test.readings[parameter]?.value {
+                if let value = test.readings[parameter]?.numericValue {
                     LineMark(x: .value("Data", test.date), y: .value("Valor", value))
                         .foregroundStyle(color)
                         .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))

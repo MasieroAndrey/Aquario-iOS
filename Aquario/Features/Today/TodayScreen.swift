@@ -4,24 +4,21 @@ struct TodayScreen: View {
     @Environment(TankStore.self) private var store
     let tank: Tank
     @Binding var day: Date
-    let addCare: (TaskKind) -> Void
     @State private var selectedParameter: Parameter?
     @State private var confirmCycle = false
     @State private var error: String?
 
     var body: some View {
         let care = DayCareSection.forDay(day, in: tank)
+        let dailyCare = care.filter { $0.category != .waterChange && $0.count > 0 }
         AquaPage {
-            Text("Início")
-                .font(AquaTheme.title(.largeTitle))
-                .tracking(-0.6)
-                .accessibilityAddTraits(.isHeader)
-                .accessibilityIdentifier("today-title")
-            WeekSelector(selected: $day, tank: tank)
-            DailyChecklist(tank: tank, sections: care.filter { $0.category == .waterChange }, addCare: addCare)
+            WeekSelector(selected: $day, tank: tank) {
+                DailyChecklist(tank: tank, sections: care.filter { $0.category == .waterChange })
+            }
             WaterSnapshot(tank: tank, day: day) { selectedParameter = $0 }
-            SectionHeading(title: "Cuidados do dia")
-            DailyChecklist(tank: tank, sections: care.filter { $0.category != .waterChange }, addCare: addCare)
+            if !dailyCare.isEmpty {
+                DailyChecklist(tank: tank, sections: dailyCare)
+            }
             if tank.phase != .active { phasePanel }
         }
         .sheet(item: $selectedParameter) { parameter in
@@ -90,7 +87,7 @@ struct TodayScreen: View {
                 .foregroundStyle(AquaTheme.accent)
                 .frame(minHeight: 44)
         case .verify:
-            Text("Adicione a dosagem em Outros e use o + no topo para registrar as leituras.")
+            Text("Use o + no topo para adicionar a dosagem e registrar as leituras de verificação.")
                 .font(.subheadline)
                 .foregroundStyle(AquaTheme.muted)
             Button("Confirmar conclusão") { confirmCycle = true }

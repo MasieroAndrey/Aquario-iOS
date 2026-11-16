@@ -206,14 +206,14 @@ struct ItemEditor: View {
             item.lightHours = item.kind == .light ? hours.numeric : nil
             try onSave(item)
         }) {
-            AquaGroup(title: "Identificação") {
+            EditorGroup(title: "Identificação") {
                 EditorField(title: "Nome") {
                     TextField("Nome", text: $item.name, prompt: Text("Digite o nome do item"))
                 }
                 ChoiceField(title: "Categoria", selection: $item.kind, options: ItemKind.allCases)
             }
             if item.kind == .filter {
-                AquaGroup(title: "Filtragem", fill: AquaTheme.tint) {
+                EditorGroup(title: "Filtragem") {
                     EditorFieldPair {
                         EditorField(title: "Vazão nominal · L/h") {
                             DecimalField(title: "Vazão nominal (L/h)", value: $nominal, prompt: "Opcional")
@@ -225,11 +225,11 @@ struct ItemEditor: View {
                 }
             }
             if item.kind == .light {
-                AquaGroup(title: "Iluminação", fill: AquaTheme.tint) {
+                EditorGroup(title: "Iluminação") {
                     EditorField(title: "Fotoperíodo · horas") { DecimalField(title: "Fotoperíodo (horas)", value: $hours) }
                 }
             }
-            AquaGroup(title: "Foto e observações") {
+            EditorGroup(title: "Foto e observações") {
                 PhotoField(title: item.photo == nil ? "Adicionar foto" : "Trocar foto", data: $item.photo, loading: $loading)
                     .frame(minHeight: 44, alignment: .leading)
                 Divider()

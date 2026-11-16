@@ -86,7 +86,7 @@ struct ParameterTile: View {
                 VStack(alignment: .leading, spacing: 3) {
                     Text(parameter.rawValue).font(.subheadline.weight(.semibold)).foregroundStyle(AquaTheme.muted)
                     if let reading {
-                        if reading.kind == .number, let value = reading.value {
+                        if !reading.isLimit, let value = reading.numericValue {
                             numericReading(value)
                         } else {
                             Text(reading.label(parameter)).font(AquaTheme.title(.title3))

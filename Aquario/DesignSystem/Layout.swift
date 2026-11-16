@@ -37,6 +37,7 @@ struct AquaGroup<Content: View>: View {
     var fill = AquaTheme.surface
     var spacing: CGFloat = 9
     var headerAction: (() -> Void)? = nil
+    var centeredTitle = false
     @ViewBuilder var content: () -> Content
 
     var body: some View {

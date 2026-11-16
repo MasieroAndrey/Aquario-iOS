@@ -164,7 +164,8 @@ enum DemoAquariums {
             tank.tasks.append(feeding)
             try tank.completeTask(feeding, log: TaskLog(title: title, kind: .feed, date: due, quantity: "1 porção"), test: nil)
         }
-        tank.tasks.append(RoutineTask(title: "Troca parcial de água", kind: .change, due: date(daysAgo: -2), rule: .weekly))
+        tank.tasks.append(RoutineTask(title: "Troca parcial de água", kind: .change, due: date(daysAgo: -2),
+                                      rule: .weekly, waterChangePercent: 25))
         return tank
     }
 }

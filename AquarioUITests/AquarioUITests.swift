@@ -12,12 +12,10 @@ final class AquarioUITests: XCTestCase {
         let reef = "Recife \(suffix)"
 
         create(in: app, name: planted, length: "100", width: "50", height: "50", volume: "250")
-        let todayTitle = app.staticTexts["today-title"]
-        XCTAssertTrue(todayTitle.exists)
+        XCTAssertFalse(app.staticTexts["today-title"].exists)
         let todayDate = app.staticTexts["today-date"]
         XCTAssertTrue(todayDate.exists)
-        XCTAssertGreaterThan(todayTitle.frame.minY, app.buttons["tank-switcher"].frame.maxY)
-        XCTAssertGreaterThan(todayDate.frame.minY, todayTitle.frame.maxY)
+        XCTAssertGreaterThan(todayDate.frame.minY, app.buttons["tank-switcher"].frame.maxY)
         XCTAssertTrue(app.buttons["Semana anterior"].exists)
         XCTAssertEqual(app.tabBars.count, 0)
 
@@ -45,10 +43,20 @@ final class AquarioUITests: XCTestCase {
         app.buttons["Salvar"].tap()
 
         for _ in 0..<4 where !app.buttons["Semana anterior"].isHittable { app.swipeDown() }
-        app.buttons["Escolher data"].tap()
-        XCTAssertTrue(app.buttons["Mês anterior"].waitForExistence(timeout: 5))
-        app.buttons["Mostrar semana"].tap()
+        let monthTitle = app.buttons["calendar-month-title"]
         let selectedDate = todayDate.label
+        let initialMonth = monthTitle.label
+        monthTitle.tap()
+        XCTAssertTrue(app.buttons["Mês anterior"].waitForExistence(timeout: 5))
+        XCTAssertTrue(app.buttons["calendar-day-1"].isHittable)
+        XCTAssertLessThan(app.buttons["calendar-day-1"].frame.midY, app.buttons["calendar-day-8"].frame.midY)
+        app.buttons["Próximo mês"].tap()
+        XCTAssertNotEqual(monthTitle.label, initialMonth)
+        XCTAssertNotEqual(todayDate.label, selectedDate)
+        XCTAssertTrue(app.buttons["calendar-day-1"].isHittable)
+        monthTitle.tap()
+        app.buttons["Voltar para hoje"].tap()
+        XCTAssertEqual(todayDate.label, selectedDate)
         app.buttons["Semana anterior"].tap()
         XCTAssertNotEqual(todayDate.label, selectedDate)
         XCTAssertTrue(app.buttons["Voltar para hoje"].exists)
@@ -130,7 +138,8 @@ final class AquarioUITests: XCTestCase {
         create(in: app, name: "Rotina \(UUID().uuidString.prefix(4))")
         XCTAssertFalse(app.buttons["tank-tab-Agenda"].exists)
         XCTAssertFalse(app.buttons["Abrir Agenda"].exists)
-        reveal(app.buttons["Adicionar cuidado"], in: app).tap()
+        app.buttons["home-add"].tap()
+        app.buttons["Adicionar cuidado"].tap()
         let name = app.textFields["Nome"]
         XCTAssertTrue(name.waitForExistence(timeout: 5))
         name.tap()
@@ -138,11 +147,14 @@ final class AquarioUITests: XCTestCase {
         reveal(app.buttons["task-repeat"], in: app).tap()
         app.buttons["Semanalmente"].tap()
         app.buttons["Salvar"].tap()
-        let actions = app.buttons["Ações de Limpar o filtro"]
-        reveal(app.buttons["Concluir Limpar o filtro"], in: app).tap()
+        let actions = app.buttons["care-task-Limpar o filtro"]
+        let visibleActions = reveal(actions, in: app)
+        XCTAssertFalse(app.staticTexts["Cuidados do dia"].exists)
+        visibleActions.tap()
+        app.buttons["Concluir"].tap()
         XCTAssertTrue(app.navigationBars["Concluir tarefa"].waitForExistence(timeout: 5))
         app.buttons["Salvar"].tap()
-        let logged = app.buttons["Ações do registro de Limpar o filtro"]
+        let logged = app.buttons["care-log-Limpar o filtro"]
         XCTAssertFalse(actions.exists)
         reveal(logged, in: app).tap()
         app.buttons["Desfazer registro"].tap()
@@ -159,7 +171,8 @@ final class AquarioUITests: XCTestCase {
         app.launch()
         create(in: app, name: "Teste programado")
         XCTAssertFalse(app.buttons["tank-tab-Agenda"].exists)
-        reveal(app.buttons["Agendar teste da água"], in: app).tap()
+        app.buttons["home-add"].tap()
+        app.buttons["Agendar teste da água"].tap()
         let save = app.buttons["Salvar"]
         XCTAssertTrue(save.waitForExistence(timeout: 5))
         XCTAssertFalse(save.isEnabled)
@@ -168,7 +181,8 @@ final class AquarioUITests: XCTestCase {
         save.tap()
 
         XCTAssertTrue(reveal(app.staticTexts["Testes"], in: app).isHittable)
-        reveal(app.buttons["Concluir Teste de água"], in: app).tap()
+        reveal(app.buttons["care-task-Teste de água"], in: app).tap()
+        app.buttons["Concluir"].tap()
         XCTAssertTrue(app.navigationBars["Teste da água"].waitForExistence(timeout: 5))
         XCTAssertFalse(app.buttons["reading-kind-Temperatura"].exists)
         for parameter in ["pH", "Nitrito"] {
@@ -177,33 +191,38 @@ final class AquarioUITests: XCTestCase {
             XCTAssertEqual(save.isEnabled, parameter == "Nitrito")
         }
         save.tap()
-        XCTAssertTrue(reveal(app.buttons["Ações do registro de Teste de água"], in: app).isHittable)
+        XCTAssertTrue(reveal(app.buttons["care-log-Teste de água"], in: app).isHittable)
 
         let completedCare = app.descendants(matching: .any).matching(
             NSPredicate(format: "label CONTAINS %@ AND label CONTAINS %@", "Teste de água", "Concluída")
         ).firstMatch
         XCTAssertTrue(reveal(completedCare, in: app).isHittable)
         for _ in 0..<4 where !app.buttons["Semana anterior"].isHittable { app.swipeDown() }
+        let nitrite = app.buttons["daily-parameter-Nitrito"]
+        XCTAssertTrue(nitrite.label.contains("0 mg/L"))
         app.buttons["Semana anterior"].tap()
         XCTAssertFalse(completedCare.exists)
-        for category in ["TPA", "Alimentação", "Testes", "Medicações", "Outros"] {
-            XCTAssertTrue(reveal(app.staticTexts["care-empty-\(category)"], in: app).isHittable)
+        for category in ["Alimentação", "Testes", "Medicações", "Outros"] {
+            XCTAssertFalse(app.staticTexts[category].exists)
         }
+        XCTAssertTrue(reveal(app.descendants(matching: .any)["care-empty-TPA"], in: app).isHittable)
     }
 
-    @MainActor func testMedicationFromHomeAndWaterChangeFromAquarium() {
+    @MainActor func testMedicationFromTopMenuAndWaterChangeFromAquarium() {
         let app = XCUIApplication()
         app.launchArguments = ["--ui-testing"]
         app.launch()
         create(in: app, name: "Cuidados por tipo")
 
-        reveal(app.buttons["Adicionar medicação"], in: app).tap()
+        XCTAssertFalse(app.staticTexts["Medicações"].exists)
+        app.buttons["home-add"].tap()
+        app.buttons["Adicionar medicação"].tap()
         XCTAssertTrue(app.navigationBars["Medicação"].waitForExistence(timeout: 5))
         let medication = app.textFields["Nome da medicação"]
         medication.tap()
         medication.typeText("Medicação de teste")
         app.buttons["Salvar"].tap()
-        XCTAssertTrue(reveal(app.buttons["Concluir Medicação de teste"], in: app).isHittable)
+        XCTAssertTrue(reveal(app.buttons["care-task-Medicação de teste"], in: app).isHittable)
 
         app.buttons["tank-tab-Aquário"].tap()
         reveal(app.buttons["open-tpa-schedule"], in: app).tap()
@@ -218,10 +237,11 @@ final class AquarioUITests: XCTestCase {
         schedule.buttons.firstMatch.tap()
 
         app.buttons["tank-tab-Início"].tap()
-        let waterChange = app.buttons["Concluir TPA"]
+        let waterChange = app.buttons["care-task-TPA"]
         for _ in 0..<5 where !waterChange.isHittable { app.swipeDown() }
         XCTAssertTrue(waterChange.isHittable)
         XCTAssertGreaterThan(waterChange.frame.minY, app.staticTexts["today-date"].frame.maxY)
+        XCTAssertLessThan(waterChange.frame.maxY, app.staticTexts["Parâmetros da água"].frame.minY)
     }
 
     @MainActor private func reveal(_ element: XCUIElement, in app: XCUIApplication) -> XCUIElement {

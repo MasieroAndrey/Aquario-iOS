@@ -43,7 +43,7 @@ struct TankEditor: View {
             Text("* Campo obrigatório")
                 .font(.footnote)
                 .foregroundStyle(AquaTheme.muted)
-            AquaGroup(title: "Identificação") {
+            EditorGroup(title: "Identificação") {
                 EditorField(title: "Nome *") {
                     TextField("Nome", text: $tank.name, prompt: Text("Digite o nome do aquário"))
                         .accessibilityHint("Campo obrigatório")
@@ -57,7 +57,7 @@ struct TankEditor: View {
                     DetailRow(title: "Fase", value: tank.phase.rawValue)
                 }
             }
-            AquaGroup(title: "Medidas internas (cm)", fill: AquaTheme.tint) {
+            EditorGroup(title: "Medidas internas (cm)") {
                 EditorFieldPair {
                     dimensionField("Comprimento", value: $length)
                     dimensionField("Largura", value: $width)
@@ -70,7 +70,7 @@ struct TankEditor: View {
                     DetailRow(title: "Volume bruto cadastrado", value: "\(decimal(tank.gross)) L")
                 }
             }
-            AquaGroup(title: "Montagem (opcional)") {
+            EditorGroup(title: "Montagem (opcional)") {
                 if tank.gross == 0 && tank.kind == .fresh {
                     NavigationLink {
                         FishPlanner(tank: $tank)

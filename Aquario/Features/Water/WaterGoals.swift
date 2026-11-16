@@ -100,7 +100,7 @@ private struct GoalEditor: View {
     }
     var body: some View {
         AquaPage {
-            AquaGroup(title: phase.rawValue, fill: AquaTheme.tint) {
+            EditorGroup(title: phase.rawValue) {
                 Toggle("Monitorar nesta fase", isOn: $enabled)
                 if !enabled {
                     Text("Ative para definir a meta e a frequência de medição.")
@@ -108,7 +108,7 @@ private struct GoalEditor: View {
                 }
             }
             if enabled {
-                AquaGroup(title: "Faixa desejada") {
+                EditorGroup(title: "Faixa desejada") {
                     Toggle("Meta indetectável", isOn: $undetected)
                     if !undetected {
                         EditorFieldPair {
@@ -121,7 +121,7 @@ private struct GoalEditor: View {
                         }
                     }
                 }
-                AquaGroup(title: "Frequência de medição") {
+                EditorGroup(title: "Frequência de medição") {
                     EditorField(title: "Intervalo em dias") {
                         TextField("1 a 365", text: $days).keyboardType(.numberPad)
                             .accessibilityLabel("Intervalo em dias")

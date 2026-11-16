@@ -28,7 +28,7 @@ struct AnimalEditor: View {
             animal.planned = Int(planned) ?? 0
             try onSave(animal)
         }) {
-            AquaGroup(title: "Identificação") {
+            EditorGroup(title: "Identificação") {
                 EditorField(title: "Nome") { TextField("Nome", text: $animal.name) }
                 ChoiceField(title: "Categoria", selection: $animal.kind, options: FaunaKind.allCases)
                     .onChange(of: animal.kind) { _, kind in
@@ -39,12 +39,12 @@ struct AnimalEditor: View {
                         if provisional { animal.catalogSpeciesID = nil }
                     }
             }
-            AquaGroup(title: "Planejamento", fill: AquaTheme.tint) {
+            EditorGroup(title: "Planejamento") {
                 EditorField(title: "Quantidade planejada") {
                     TextField("Quantidade planejada", text: $planned).keyboardType(.numberPad)
                 }
             }
-            AquaGroup(title: "Observações") {
+            EditorGroup(title: "Observações") {
                 EditorField(title: "Notas do grupo") { NotesField(value: $animal.notes) }
             }
         }.onAppear { planned = String(animal.planned) }
@@ -63,7 +63,7 @@ struct LotEditor: View {
         EditorShell(title: "Lote · \(animal.name)",
                     valid: Int(amount).map { (1...1_000_000).contains($0) } == true && candidate.validHistory && (!exceeds || confirmed),
                     save: { try onSave(candidate) }) {
-            AquaGroup(title: "Movimentação", fill: AquaTheme.tint) {
+            EditorGroup(title: "Movimentação") {
                 ChoiceField(title: "Tipo", selection: $lot.movement, options: Movement.allCases)
                 EditorField(title: "Quantidade") { TextField("Quantidade", text: $amount).keyboardType(.numberPad) }
                 if !candidate.validHistory {
@@ -72,7 +72,7 @@ struct LotEditor: View {
                 }
                 if exceeds { Toggle("Confirmar quantidade acima do planejado", isOn: $confirmed) }
             }
-            AquaGroup(title: "Detalhes do lote") {
+            EditorGroup(title: "Detalhes do lote") {
                 DatePicker("Data e hora", selection: $lot.date, in: ...Date())
                 EditorField(title: "Observações") { NotesField(value: $lot.notes) }
             }

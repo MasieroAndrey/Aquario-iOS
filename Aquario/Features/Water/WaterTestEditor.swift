@@ -170,7 +170,7 @@ struct WaterTestEditor: View {
             singleReading(singleParameter, valid: valid)
         } else {
             editor(title: "Teste da água", valid: valid) {
-                AquaGroup(title: "Medições", spacing: 0) {
+                EditorGroup(title: "Medições", spacing: 0) {
                     ForEach(parameters) { parameter in
                         if parameter != parameters.first { Divider() }
                         ReadingField(parameter: parameter, draft: binding(for: parameter))

@@ -8,7 +8,6 @@ struct TaskEditor: View {
     var kinds = TaskKind.allCases
     var onSave: (RoutineTask) throws -> Void
     @State private var notificationMessage: String?
-    @State private var showingOptions = false
     @State private var changePercent = ""
 
     private var title: String {
@@ -48,9 +47,9 @@ struct TaskEditor: View {
             task.medicationDose = task.kind == .medication && !dose.isEmpty ? dose : nil
             try onSave(task)
         }) {
-            AquaGroup(title: task.kind == .feed ? "Ração" : "Identificação") {
+            EditorGroup(title: task.kind == .feed ? "Ração" : "Identificação") {
                 EditorField(title: nameLabel) {
-                    TextField(nameLabel, text: $task.title)
+                    TextField(nameLabel, text: $task.title, prompt: Text("Digite o nome"))
                 }
                 if task.kind == .medication {
                     EditorField(title: "Dose planejada") {
@@ -79,7 +78,7 @@ struct TaskEditor: View {
                     }
                 }
             }
-            AquaGroup(title: "Programação") {
+            EditorGroup(title: "Programação") {
                 let due = Binding(get: { task.due }, set: { task.due = $0; task.anchor = nil })
                 VStack(spacing: 8) {
                     DatePicker("Data", selection: due, displayedComponents: .date)
@@ -89,13 +88,10 @@ struct TaskEditor: View {
                     ChoiceField(title: "Repetir", selection: $task.rule, options: RepeatRule.allCases)
                         .accessibilityIdentifier("task-repeat")
                 }
-                .padding(.horizontal, 11)
-                .padding(.vertical, 8)
-                .background(AquaTheme.tint, in: RoundedRectangle(cornerRadius: AquaTheme.controlRadius))
             }
             .disabled(task.finished)
             if task.kind == .test {
-                AquaGroup(title: "Parâmetros do teste") {
+                EditorGroup(title: "Parâmetros do teste") {
                     ForEach(parameters, id: \.self) { parameter in
                         Toggle(parameter.rawValue, isOn: Binding(
                             get: { selectedParameters.contains(parameter) },
@@ -112,22 +108,15 @@ struct TaskEditor: View {
                     }
                 }
             }
-            AquaGroup(title: "Opções") {
-                DisclosureGroup(isExpanded: $showingOptions) {
-                    VStack(alignment: .leading, spacing: 12) {
-                        Toggle("Manter como rascunho", isOn: $task.draft)
-                        Toggle("Lembrete no iPhone", isOn: $task.reminder)
-                        if let notificationMessage {
-                            Text(notificationMessage).font(.footnote).foregroundStyle(AquaTheme.muted)
-                        }
-                        EditorField(title: "Observações") { NotesField(value: $task.notes) }
-                    }
-                    .padding(.top, 12)
-                } label: {
-                    Label("Lembrete, rascunho e observações", systemImage: "slider.horizontal.3")
-                        .font(.subheadline.weight(.semibold))
-                        .frame(minHeight: 44, alignment: .leading)
+            EditorGroup(title: "Detalhes opcionais") {
+                Toggle("Lembrete no iPhone", isOn: $task.reminder)
+                Divider()
+                Toggle("Manter como rascunho", isOn: $task.draft)
+                if let notificationMessage {
+                    Text(notificationMessage).font(.footnote).foregroundStyle(AquaTheme.muted)
                 }
+                Divider()
+                EditorField(title: "Observações") { NotesField(value: $task.notes) }
             }
         }
         .onChange(of: task.reminder) { _, enabled in
@@ -166,41 +155,13 @@ struct TaskCompletionEditor: View {
                                quantity: quantity.trimmed, notes: notes.trimmed))
         }) {
             PageHeading(title: task.title, detail: tankName)
-            AquaGroup(title: "Registro") {
+            EditorGroup(title: "Registro") {
                 DatePicker("Realizada em", selection: $date, in: ...Date())
                 EditorField(title: "Quantidade e unidade") {
                     TextField(task.plannedQuantity ?? "Opcional", text: $quantity)
                         .accessibilityLabel("Quantidade e unidade")
                 }
                 EditorField(title: "Observações") { NotesField(value: $notes) }
-            }
-        }
-    }
-}
-
-struct PostponeEditor: View {
-    var task: RoutineTask
-    var onSave: (RoutineTask) throws -> Void
-    @State private var date: Date
-
-    init(task: RoutineTask, onSave: @escaping (RoutineTask) throws -> Void) {
-        self.task = task
-        self.onSave = onSave
-        _date = State(initialValue: max(task.due, Date()).addingTimeInterval(3600))
-    }
-
-    var body: some View {
-        EditorShell(title: "Adiar ocorrência", valid: date > task.due && date > Date(), save: {
-            var changed = task
-            changed.anchor = changed.anchor ?? changed.due
-            changed.due = date
-            try onSave(changed)
-        }) {
-            AquaGroup(title: task.title, fill: AquaTheme.tint) {
-                DatePicker("Nova data", selection: $date, displayedComponents: .date)
-                DatePicker("Novo horário", selection: $date, displayedComponents: .hourAndMinute)
-                Text("O horário das próximas ocorrências segue a programação original.")
-                    .font(.footnote).foregroundStyle(AquaTheme.muted)
             }
         }
     }

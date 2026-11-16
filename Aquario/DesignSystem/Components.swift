@@ -139,6 +139,26 @@ struct NotesField: View {
     var body: some View { TextField("Observações", text: $value, axis: .vertical).lineLimit(2...5) }
 }
 
+struct EditorGroup<Content: View>: View {
+    let title: String
+    var spacing: CGFloat = 12
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 7) {
+            Text(title)
+                .font(.subheadline.weight(.semibold))
+                .foregroundStyle(AquaTheme.ink)
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 3)
+            AquaCard(padding: 12, radius: AquaTheme.controlRadius) {
+                VStack(alignment: .leading, spacing: spacing, content: content)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
 struct EditorFieldPair<Content: View>: View {
     @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(\.horizontalSizeClass) private var widthClass
@@ -160,17 +180,17 @@ struct EditorField<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 7) {
             Text(title)
-                .font(.subheadline.weight(.medium))
-                .foregroundStyle(AquaTheme.ink)
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(AquaTheme.muted)
                 .accessibilityHidden(true)
             content()
                 .font(.body)
                 .padding(.horizontal, 12)
-                .padding(.vertical, 10)
-                .frame(maxWidth: .infinity, minHeight: 48, alignment: .leading)
-                .background(AquaTheme.surface, in: RoundedRectangle(cornerRadius: AquaTheme.controlRadius))
+                .padding(.vertical, 8)
+                .frame(maxWidth: .infinity, minHeight: 44, alignment: .leading)
+                .background(AquaTheme.background, in: RoundedRectangle(cornerRadius: AquaTheme.rowRadius))
                 .overlay {
-                    RoundedRectangle(cornerRadius: AquaTheme.controlRadius).strokeBorder(AquaTheme.border)
+                    RoundedRectangle(cornerRadius: AquaTheme.rowRadius).strokeBorder(AquaTheme.border)
                         .allowsHitTesting(false)
                 }
         }
@@ -198,11 +218,7 @@ struct EditorShell<Content: View>: View {
                         Button("Salvar") {
                             do { try save(); dismiss() } catch { self.error = error.localizedDescription }
                         }
-                        .font(.subheadline.weight(.semibold))
-                        .padding(.horizontal, 11)
-                        .padding(.vertical, 8)
-                        .foregroundStyle(valid ? AquaTheme.actionInk : AquaTheme.muted)
-                        .background(valid ? AquaTheme.accent : AquaTheme.tint, in: Capsule())
+                        .fontWeight(.semibold)
                         .disabled(!valid)
                     }
                 }

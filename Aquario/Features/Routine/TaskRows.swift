@@ -73,7 +73,7 @@ enum CareCategory: String, CaseIterable, Identifiable {
         switch self {
         case .feeding: "Adicionar alimentação"
         case .testing: "Agendar teste da água"
-        case .waterChange: "Adicionar TPA"
+        case .waterChange: "Programar TPA"
         case .medication: "Adicionar medicação"
         case .other: "Adicionar cuidado"
         }
@@ -131,7 +131,6 @@ struct DayCareSection: Identifiable {
 
 struct CareSectionCard<Content: View>: View {
     let section: DayCareSection
-    let add: () -> Void
     @ViewBuilder var content: () -> Content
 
     var body: some View {
@@ -158,8 +157,6 @@ struct CareSectionCard<Content: View>: View {
                         .multilineTextAlignment(.trailing)
                         .accessibilityIdentifier("care-empty-\(section.category.rawValue)")
                 }
-                Button(section.category.addLabel, systemImage: "plus", action: add)
-                    .buttonStyle(AquaIconButtonStyle())
             }
         } content: {
             if section.count > 0 {

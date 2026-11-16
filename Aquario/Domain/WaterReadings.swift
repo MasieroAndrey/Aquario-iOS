@@ -23,9 +23,13 @@ enum ReadingKind: String, Codable, CaseIterable {
 struct Reading: Codable, Equatable {
     var kind: ReadingKind
     var value: Double?
+
+    var numericValue: Double? { kind == .undetected ? 0 : value }
+    var isLimit: Bool { kind == .above || kind == .below }
+
     func label(_ parameter: Parameter) -> String {
-        guard let value else { return kind.rawValue }
-        return [kind == .number ? "" : kind.rawValue, decimal(value), parameter.unit].filter { !$0.isEmpty }.joined(separator: " ")
+        guard let numericValue else { return kind.rawValue }
+        return [isLimit ? kind.rawValue : "", decimal(numericValue), parameter.unit].filter { !$0.isEmpty }.joined(separator: " ")
     }
 }
 struct WaterTest: Codable, Identifiable {
@@ -45,16 +49,16 @@ struct Goal: Codable {
             if reading.kind == .number { return reading.value == 0 }
             return reading.kind == .above ? false : nil
         }
-        guard minimum != nil || maximum != nil, let value = reading.value else { return nil }
+        guard minimum != nil || maximum != nil, let value = reading.numericValue else { return nil }
         switch reading.kind {
-        case .number: return (minimum.map { value >= $0 } ?? true) && (maximum.map { value <= $0 } ?? true)
+        case .number, .undetected:
+            return (minimum.map { value >= $0 } ?? true) && (maximum.map { value <= $0 } ?? true)
         case .above:
             if let maximum, value >= maximum { return false }
             if maximum == nil, let minimum, value >= minimum { return true }
         case .below:
             if let minimum, value <= minimum { return false }
             if minimum == nil, let maximum, value <= maximum { return true }
-        case .undetected: break
         }
         return nil
     }

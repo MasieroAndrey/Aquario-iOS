@@ -49,9 +49,7 @@ struct TankDestination: View {
                     .fixedSize(horizontal: false, vertical: true)
                 ZStack {
                     tabContent(.today) {
-                        TodayScreen(tank: tank, day: $selectedDay) { kind in
-                            taskEditor = newTask(tankID: tank.id, kind: kind)
-                        }
+                        TodayScreen(tank: tank, day: $selectedDay)
                     }
                     tabContent(.profile) { ProfileScreen(tank: tank) }
                 }
@@ -139,13 +137,16 @@ struct TankDestination: View {
                     waterTest = WaterTest(date: min(dateOnSelectedDay, .now))
                 }
                 .disabled(Calendar.current.startOfDay(for: selectedDay) > .now)
-                Button("Programar TPA", systemImage: "drop.fill") {
-                    taskEditor = newTask(tankID: tank.id, kind: .change)
+                Divider()
+                ForEach(CareCategory.allCases) { category in
+                    Button(category.addLabel, systemImage: category.symbol) {
+                        taskEditor = newTask(tankID: tank.id, kind: category.addKind)
+                    }
                 }
             } label: {
                 addIcon
             }
-            .accessibilityLabel("Adicionar teste ou TPA")
+            .accessibilityLabel("Adicionar registro")
             .accessibilityIdentifier("home-add")
         case .profile:
             Menu {
